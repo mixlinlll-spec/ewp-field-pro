@@ -272,7 +272,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function fwCheck(){if(fwL!==null||fwChk)return;fwChk=true;try{const c=new AbortController();setTimeout(()=>c.abort(),5000);const r=await fetch(FWURL+'latest.json',{cache:'no-store',signal:c.signal});fwL=r.ok?await r.json():false}catch(e){fwL=false}fwChk=false;if(D)fwShow(D)}
 function fwShow(d){if(upDone)return;const n=$('updn');let show=false,t='';
  if(d.otaBad){show=true;t='<span class="wn">上次更新沒有成功，已自動回到原本的版本。</span><br>'}
- if(d.ota==1&&!upBusy){show=true;t+='裝置正在更新：'+Math.floor(100*d.otaIn/Math.max(1,d.otaTotal))+'%'}
+ if(d.ota==1&&!upBusy){show=true;t+='裝置正在更新：'+Math.min(100,Math.floor(100*d.otaIn/Math.max(1,d.otaTotal)))+'%'}
  else if(d.ota==3&&!upBusy){show=true;t+='<span class="wn">'+d.otaMsg+'</span>'}
  else if(fwL&&fwL.build>(d.fwb||0)){show=true;t+='有新版韌體 <b>'+fwL.tag+'</b>（目前 '+d.fw+'）'+(fwL.notes?'<br><small>'+fwL.notes+'</small>':'')}
  $('updGo').style.display=(fwL&&fwL.build>(d.fwb||0)&&!upBusy&&d.ota!=1)?'':'none';
@@ -292,15 +292,21 @@ function otaWifi(b){return new Promise((res,rej)=>{const x=new XMLHttpRequest(),
  x.onerror=()=>rej(new Error('WiFi 中斷'));x.open('POST','/ota');x.send(fd)})}
 async function otaBle(b){const H=[...b.subarray(0,256)].map(v=>v.toString(16).padStart(2,'0')).join('');
  const r=await J('/ota','op=begin&h='+H,{to:15000});if(r.st!=1)throw new Error(r.msg||'裝置拒絕更新');
- const sv=await bt.dev.gatt.getPrimaryService(BS),dc=await sv.getCharacteristic(BD);let acked=0,nak=-1,last=Date.now();
- dc.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;acked=v.getUint32(4,true);if(v.getUint8(8))nak=v.getUint32(0,true);last=Date.now()});await dc.startNotifications();
- const d=b.subarray(256),N=d.length;let pos=0,cs=180;const WIN=16384;
+ const sv=await bt.dev.gatt.getPrimaryService(BS),dc=await sv.getCharacteristic(BD);const d=b.subarray(256),N=d.length;let acked=0,nak=-1,last=Date.now(),kick=Date.now();
+ // 確認封包固定 9 bytes：[u32 已收到][u32 已處理][u8 NAK]。09B 以前的裝置偶爾會把手機剛寫入的資料當通知送回來（藍牙同一個特徵的競爭），
+ // 數字會亂跳（曾顯示 266340%）→ 長度不對、數值不合理的一律丟掉，只認合理的確認
+ dc.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;if(v.byteLength!==9)return;
+  const x=v.getUint32(0,true),y=v.getUint32(4,true),f=v.getUint8(8);if(f>1||x>N||y>x||y<acked)return;
+  if(f)nak=x;if(y>acked)kick=Date.now();acked=y;last=Date.now()});await dc.startNotifications();
+ let pos=0,cs=180;const WIN=16384;
  while(acked<N){if(!bt.on)throw new Error('藍牙中斷');if(Date.now()-last>20000)throw new Error('裝置沒有回應');
   if(nak>=0){pos=nak;nak=-1}
-  if(pos>=N||pos-acked>WIN){await sleep(15);continue}
+  if(pos>=N||pos-acked>WIN){if(Date.now()-kick>2000){kick=Date.now();   // 2 秒沒進度：全部送完就直接問裝置是否收齊；不然從最後確認處重送（裝置會回報正確位置）
+    if(pos>=N){const e=await J('/ota','op=end',{to:15000});if(e.st==2){upEnd(true,'更新完成，裝置重新開機中…藍牙會自動重新連線。');return}if(!e.wait)throw new Error(e.msg||'驗證失敗');last=Date.now()}
+    pos=acked}await sleep(15);continue}
   const k=Math.min(cs,N-pos),c=new Uint8Array(4+k);new DataView(c.buffer).setUint32(0,pos,true);c.set(d.subarray(pos,pos+k),4);
   try{await dc.writeValueWithoutResponse(c);pos+=k}catch(e){if(cs>16&&/length|size|MTU/i.test(e.message))cs=16;await sleep(30)}
-  upProg(acked/N,'傳送中')}
+  upProg(Math.min(1,acked/N),'傳送中')}
  for(let i=0;i<40;i++){const e=await J('/ota','op=end',{to:15000});if(e.st==2){upEnd(true,'更新完成，裝置重新開機中…藍牙會自動重新連線。');return}if(!e.wait)throw new Error(e.msg||'驗證失敗');await sleep(500)}
  throw new Error('等待驗證逾時')}
 function draw(d){D=d;fwCheck();fwShow(d);
