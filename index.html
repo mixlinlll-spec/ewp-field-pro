@@ -21,7 +21,7 @@ th{color:var(--dm);font-weight:400;font-size:13px}td:first-child,th:first-child{
 .note{padding:10px 12px;color:var(--dm);font-size:14px}
 .warn{margin:10px;padding:10px 12px;border-radius:8px;background:#2a1414;border:1px solid #5a2020;font-size:14px;color:#f3c7c5}
 button{display:block;margin:10px;width:calc(100% - 20px);padding:14px;background:var(--rd);color:#fff;border:0;border-radius:8px;font-size:17px;font-weight:700}
-button.sec{background:#2b3138}button:disabled{opacity:.35}
+button.sec{background:#2b3138}button:disabled{opacity:.35}button.sm{display:inline-block;width:auto;margin:2px;padding:6px 12px;font-size:14px}
 /* PID 表格 */
 .grid{display:grid;grid-template-columns:62px repeat(5,1fr);gap:6px;padding:12px 10px}
 .grid .h{text-align:center;font-weight:800;font-size:17px;padding:4px 0;border-bottom:3px solid}
@@ -58,26 +58,33 @@ canvas{display:block;width:100%;height:220px;background:#0b0d10}
 
 <div class="pg on" id="pg-s">
 <div class="guide" id="guide">--</div>
+<section id="upd" style="display:none"><h2>韌體更新</h2><div class="note" id="updn" style="font-size:16px;color:var(--tx)"></div><div class="prog" id="updp" style="display:none"><i id="updb"></i></div>
+<button id="updGo" onclick="fwUpdate()" style="display:none">更新韌體</button>
+</section>
 <section><h2>本機</h2><table id="dev"></table></section>
+<details id="updFile" style="display:none"><summary>用更新檔更新韌體</summary><div class="note">先在有網路的地方到 fieldpro.ewpfpv.com 下載 .ewpfw，再回來選檔。</div><input type="file" id="updIn" accept=".ewpfw" style="margin:0 12px 10px;color:var(--tx)"><button class="sec" onclick="fwPick()">用這個檔案更新</button></details>
 <section><h2>飛控</h2><table id="fc"></table></section>
-<section id="brs"><h2>官方 Betaflight App 模式</h2><div class="note" style="font-size:15px;color:var(--tx)" id="brn">切換後，本機變成飛控和官方 App 之間的轉接器，可以完整使用官方介面。<br><b>手機：</b>官方 Betaflight App（Android）→「藍牙」→ 掃描裝置 → 選 <b>EWP-FIELD-PRO</b>。手機藍牙連上時，裝置會直接問要不要切換。<br><b>電腦：</b>連上這個 WiFi，用電腦版 Betaflight App 連 192.168.4.1：5761（清單會自動出現 EWP-FIELD-PRO）。<br>這個模式下本機的讀取、寫入、自動備份與 ±30% 保護<b>全部停用</b>，官方 App 可以轉馬達，務必拆槳。</div>
+<section id="brs"><h2>官方 Betaflight App 模式</h2><div class="note" style="font-size:15px;color:var(--tx)" id="brn">本機當轉接器，由官方 App 接管飛控。<b class="wn">FIELD PRO 的寫入限制與自動備份不適用，務必拆槳。</b></div>
+<details><summary>怎麼連線</summary><div class="note" style="color:var(--tx)"><b>手機：</b>官方 Betaflight App（Android）→「藍牙」→ 選 EWP-FIELD-PRO。裝置會問要不要切換。<br><b>電腦：</b>連本機 WiFi，Betaflight App 連 192.168.4.1：5761。</div></details>
 <div class="note" id="brst"></div>
 <button class="sec" id="btOff" onclick="btDrop()" style="display:none">中斷藍牙（讓官方 App 用藍牙連線）</button><button class="sec" id="brOn" onclick="brGo(1)">切換到官方 App 模式</button><button class="sec" id="brOff" onclick="brGo(0)" style="display:none">回到本機模式</button></section>
-<section><h2>本機電池</h2><div class="note" style="font-size:15px;color:var(--tx)">充電電流依電池容量設定。換電池後要改這裡，並在裝置上長按側鍵 2 秒確認。</div>
+<section><h2>本機電池</h2>
 <table id="batt"></table>
-<button class="sec" onclick="setBat(0)">內建 470mAh（充電 192mA）</button><button class="sec" onclick="setBat(1)">外接 18650 3000mAh（充電 1024mA）</button></section>
+</section>
 <section><h2>使用步驟</h2><div class="note" style="font-size:15px;color:var(--tx)">
-1. 拆下螺旋槳。<br>2. 用 USB 線接上飛控：本機會自動判斷，飛控沒電就由本機供 5V，飛控已接飛機電池就只連資料。<br>3. 畫面出現飛控資料後，4. 到「PID」頁按「讀取飛控目前數值」。<br>5. 修改數字 → 按下方「檢查並送出」→ 在裝置上長按側鍵 2 秒確認。<br>5. 完成後先無槳測試，再小心試飛。</div></section>
+1. 拆下螺旋槳，用 USB 線接上飛控。<br>2. 到「PID」或「搖桿手感」頁修改數字，按「檢查並送出」。<br>3. 在裝置上長按側鍵 2 秒寫入。<br>4. 先無槳測試，再小心試飛。</div></section>
 </div>
 
 <div class="pg" id="pg-t">
-<div class="warn">這一頁只寫入你親手輸入的數字。想要依飛行紀錄得到建議，請用「黑盒分析」頁。請小幅調整，改完先無槳測試再試飛。</div>
+<div class="warn">小幅調整，改完先無槳測試再試飛。</div>
 <div class="guide w1 tmsg" style="display:none"></div>
 <button class="rb" onclick="doRead()">讀取飛控目前數值</button>
 <div class="form" style="display:none">
 <div class="note profn"></div>
 <section><h2>PID（數字越大力道越強）</h2><div class="grid" id="pidg"></div>
-<div class="note ng" id="errs" style="padding-top:0"></div><div class="info" id="info">點一下格子，這裡會顯示這個參數的意思和本次可輸入範圍。</div></section>
+<div class="note ng" id="errs" style="padding-top:0"></div><div class="info" id="info">點格子看說明和今天可調範圍。</div></section>
+<div class="note">每天最多改 ±30%。飛過沒問題後，可重設起點再調。</div>
+<button class="sec" onclick="rebase()">重設調整起點</button>
 <details><summary>參數說明（點開）</summary><div class="ex" id="pidex"></div></details>
 </div></div>
 
@@ -90,28 +97,31 @@ canvas{display:block;width:100%;height:220px;background:#0b0d10}
 <canvas id="cv" width="700" height="440"></canvas>
 <div class="note" id="mx"></div>
 <div id="sls"></div>
-<label class="chk" id="lnk"><input type="checkbox" id="link"><span>橫滾和俯仰一起調（俯仰跟著橫滾變）</span></label>
-<div class="note">滑桿範圍就是本次允許的範圍（原值 ±30%）。灰色虛線＝目前、彩色實線＝修改後。曲線依 Betaflight 原始碼公式計算，未計入 rate_limit 上限。</div>
+<label class="chk" id="lnk"><input type="checkbox" id="link"><span>俯仰跟著橫滾一起調</span></label>
+<div class="note">滑桿範圍＝今天可調範圍（±30%）。虛線＝目前，實線＝修改後。</div>
 </section></div></div>
 
 <div class="pg" id="pg-a">
-<div class="warn">建議來自你這次的飛行紀錄（EWP Tune Lab 分析）。每一項都要你檢查，送出後還要在裝置上長按 2 秒才會寫入，每次變動有上限。改完先無槳測試，再小心試飛。</div>
-<section><h2>1. 取得飛行紀錄（黑盒）</h2><div class="note" style="color:var(--tx);font-size:15px">飛完後拆下螺旋槳、接上本機。飛控內建記憶體的紀錄可以直接讀；用 SD 卡記錄的飛控，請把卡上的 .BBL 檔存到手機，再按「從手機選擇檔案」。</div>
+<div class="warn">建議來自這次的飛行紀錄，送出前請逐項檢查。</div>
+<section><h2>1. 取得飛行紀錄（黑盒）</h2><div class="note">飛控記憶體的紀錄可直接讀；SD 卡的 .BBL 檔請先存到手機再選檔。</div>
 <div class="note" id="bbst"></div><div class="prog" id="bbpg" style="display:none"><i id="bbpi"></i></div>
 <button onclick="bbFetch()" id="bbBtn">讀取最近一次飛行（飛控記憶體）</button>
+<button class="sec" onclick="bbSave()" id="bbSv">存到記憶卡</button>
 <button class="sec" onclick="$('bbf').click()">從手機選擇黑盒檔案</button><input type="file" id="bbf" accept=".bbl,.bfl,.txt,.BBL,.BFL,.TXT" hidden onchange="bbFile(this)">
 <button class="sec" id="tlBack" onclick="tlShow()" style="display:none">回到分析報告</button></section>
+<section id="sdbbs" style="display:none"><h2>記憶卡裡的紀錄</h2><table id="sdbb"></table></section>
 <section id="plsec" style="display:none"><h2>2. 分析建議</h2><div id="pl"></div><button id="plGo" onclick="plApply()">帶入 PID 頁檢查</button></section>
 </div>
 
 <div class="pg" id="pg-f"><section><h2>濾波</h2><table id="flt"></table></section><section><h2>馬達</h2><table id="mot"></table></section>
 <div class="note">本版濾波與馬達設定只顯示，不開放修改。</div></div>
 
-<div class="pg" id="pg-b"><section><h2>寫入前自動備份（diff all）</h2><table id="bk"></table>
-<div class="note">每次寫入前都會自動備份，裝置保留最近 10 份。需要還原時，把備份檔內容貼到 Betaflight 地面站的 CLI 執行（檔案最後已經有 save）。「fail.txt」是最近一次失敗時飛控的原始回應，排查用。</div></section>
+<div class="pg" id="pg-b"><section><h2>還原到某一天</h2><div class="note" id="sdbst"></div><table id="sdbk"></table></section>
+<section><h2>完整備份檔（diff all）</h2><div class="note" id="bkst"></div><table id="bk"></table>
+<div class="note">每次寫入前自動備份，保留最近 10 份。也可以貼到 Betaflight App 的 CLI 執行。</div></section>
 <button class="sec" onclick="loadBk()">重新整理清單</button></div>
 
-<div class="pg" id="pg-c"><section><h2>MSP 與 CLI 數值核對</h2><div class="note">讀取時會同時用兩種方式讀一次，確認本機解讀正確。綠＝一致、紅＝不一致、橘＝讀不到。</div><table id="cmp"></table></section></div>
+<div class="pg" id="pg-c"><section><h2>MSP 與 CLI 數值核對</h2><div class="note">綠＝一致、紅＝不一致、橘＝讀不到。</div><table id="cmp"></table></section></div>
 
 <div class="bar" id="bar"><span id="barT"></span><button class="sec" onclick="resetForm()">復原</button><button onclick="review()">檢查並送出</button></div>
 
@@ -120,7 +130,7 @@ canvas{display:block;width:100%;height:220px;background:#0b0d10}
 <label class="chk"><input type="checkbox" id="safe" onchange="upd()"><span>我確認已<b>拆下螺旋槳</b>、<b>沒有接動力電池</b>，飛控放在桌上。</span></label>
 <div class="note">送出後裝置會先完整備份，寫入後逐項讀回比對；任何一項不一致就改回原值、不存檔。</div>
 <button id="sb" onclick="send()" disabled>送出，到裝置上確認</button><button class="sec" onclick="closeM()">返回修改</button></div>
-<div id="cfbox" style="display:none"><h2>等待裝置確認</h2><div class="note" style="font-size:17px;color:var(--tx)">請在裝置上<b>長按側鍵 2 秒</b>確認<span id="cfw">寫入</span>。按裝置 BOOT 可取消。<br><span id="cleft"></span></div>
+<div id="cfbox" style="display:none"><h2>等待裝置確認</h2><div class="note" style="font-size:17px;color:var(--tx)">請在裝置上<b>長按側鍵 2 秒</b>確認<span id="cfw">寫入</span>。按裝置 BOOT 可取消。<br><span id="cleft"></span></div><table id="cft"></table>
 <button class="sec" onclick="cancel()" id="cfc">取消這次寫入</button></div>
 <div id="jbbox" style="display:none"><h2 id="jt">作業進度</h2><div class="steps" id="steps"></div><div id="res" class="note" style="font-size:16px"></div>
 <button class="sec" id="jclose" onclick="closeM()">關閉</button></div>
@@ -134,9 +144,9 @@ canvas{display:block;width:100%;height:220px;background:#0b0d10}
 
 <script>
 const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s);let D=null,built=false,lastJob=0,lastValid=false,AXS='roll',mOpen=false,seenRes='';
-$$('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();$$('nav a').forEach(x=>x.classList.toggle('on',x==a));$$('.pg').forEach(p=>p.classList.toggle('on',p.id=='pg-'+a.dataset.p));if(a.dataset.p=='b')loadBk();if(a.dataset.p=='r')drawCurve()});
-const BLE=location.protocol==='https:',POSTS=['/read','/write','/cancel','/bridge','/battery'];
-const BS='e7a10001-5f2c-4b8e-9d3a-7c1e0f9a2b40',BQ='e7a10002-5f2c-4b8e-9d3a-7c1e0f9a2b40',BR='e7a10003-5f2c-4b8e-9d3a-7c1e0f9a2b40';
+$$('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();$$('nav a').forEach(x=>x.classList.toggle('on',x==a));$$('.pg').forEach(p=>p.classList.toggle('on',p.id=='pg-'+a.dataset.p));if(a.dataset.p=='b')loadBk();if(a.dataset.p=='a')loadSdBb();if(a.dataset.p=='r')drawCurve()});
+const BLE=location.protocol==='https:',POSTS=['/read','/write','/cancel','/bridge','/battery','/rebase','/stat','/bbsave'];
+const BD='e7a10004-5f2c-4b8e-9d3a-7c1e0f9a2b40',BS='e7a10001-5f2c-4b8e-9d3a-7c1e0f9a2b40',BQ='e7a10002-5f2c-4b8e-9d3a-7c1e0f9a2b40',BR='e7a10003-5f2c-4b8e-9d3a-7c1e0f9a2b40';
 const te=new TextEncoder(),td=new TextDecoder();
 let bt={dev:null,rq:null,on:false,q:Promise.resolve(),buf:new Uint8Array(0),pend:null,id:0,drop:false,busy:false};
 function btData(ev){const v=ev.target.value,a=new Uint8Array(v.buffer,v.byteOffset,v.byteLength),n=new Uint8Array(bt.buf.length+a.length);n.set(bt.buf);n.set(a,bt.buf.length);bt.buf=n;
@@ -177,10 +187,11 @@ rc_rate:['RC','中心靈敏度','搖桿在中間附近時的轉動速度。'],
 srate:['SR','最大轉速','搖桿推到底時的轉動速度。'],
 expo:['EXPO','中心柔和度','數字越大，搖桿中間越不敏感、越好做細微修正。']}}
 function lim(p,b){return b==0?p.st*4:Math.max(Math.floor(Math.abs(b)*30/100),p.st)}
-function rng(n){const p=D.p[n],b=+p.c,l=lim(p,b);return[Math.max(p.mn,b-l),Math.min(p.mx,b+l)]}
-function chk(n,s){const p=D.p[n],b=+p.c;if(!/^\d{1,5}$/.test(s))return'請輸入整數';const v=+s;
+function bs(p){return p.b!=null?+p.b:+p.c}
+function rng(n){const p=D.p[n],b=bs(p),l=lim(p,b);return[Math.max(p.mn,b-l),Math.min(p.mx,b+l)]}
+function chk(n,s){const p=D.p[n],b=bs(p);if(!/^\d{1,5}$/.test(s))return'請輸入整數';const v=+s;
  if(v<p.mn||v>p.mx)return`超出 Betaflight 允許範圍 ${p.mn}～${p.mx}`;if(p.nz&&v==0)return'不可設為 0（會失去控制）';
- const l=lim(p,b);if(Math.abs(v-b)>l)return`一次最多改 ±${l}（可輸入 ${Math.max(p.mn,b-l)}～${Math.min(p.mx,b+l)}），請分次調整並試飛`;return''}
+ const l=lim(p,b);if(Math.abs(v-b)>l)return`今天累計最多 ±${l}（起點 ${b}，可輸入 ${Math.max(p.mn,b-l)}～${Math.min(p.mx,b+l)}）。飛過確認沒問題後可重設起點`;return''}
 // 目前編輯中的值
 let E={};
 function W(){return Object.keys(D.p).filter(n=>D.p[n].w)}
@@ -198,7 +209,7 @@ function build(){const d=defs();E={};for(const n of W())E[n]=D.p[n].c;
  built=true;buildSl();syncInputs();upd()}
 function syncInputs(){for(const n of W()){const e=$('i-'+n);if(e&&document.activeElement!==e)e.value=E[n]}}
 function focusInfo(n){const d=defs(),p=D.p[n],[lo,hi]=rng(n),m=n.match(/^(p|i|d|dx|f)_/);const k=m?m[1]:'';const e=chk(n,E[n]);
- $('info').innerHTML=`<b>${nm(n)}</b>　<span class="dm">${p.n}</span><br>目前 <b>${p.c}</b>　本次可輸入 <b>${lo}～${hi}</b>`+(E[n]!==p.c&&!e?`　→ <b class="wn">${E[n]}</b>`:'')
+ $('info').innerHTML=`<b>${nm(n)}</b>　<span class="dm">${p.n}</span><br>目前 <b>${p.c}</b>　今天可輸入 <b>${lo}～${hi}</b>${p.b!=null&&+p.b!==+p.c?`（起點 ${p.b}）`:''}`+(E[n]!==p.c&&!e?`　→ <b class="wn">${E[n]}</b>`:'')
   +(e&&E[n]!==p.c?`<br><span class="ng">${e}</span>`:`<br><span class="dm">${k?d[k][2]:''}</span>`)}
 // ---- Rates ----
 function setV(n,v,clamp){const[lo,hi]=rng(n);v=+v;if(clamp)v=Math.min(hi,Math.max(lo,v));E[n]=String(v)}
@@ -244,26 +255,69 @@ async function post(u,b){try{return await J(u,b)}catch(e){return{ok:false,msg:'�
 async function doRead(){const r=await post('/read');if(!r.ok)alert(r.msg);built=false;mOpen=true;tick()}
 async function send(){const c=changes();const r=await post('/write',c.map(([n,s])=>n+'='+encodeURIComponent(s)).join('&'));if(!r.ok){alert(r.msg);return}tick()}
 async function brGo(on){if(on&&!confirm('切換到官方 App 模式？\n本機的備份與數值保護會停用，請先拆下螺旋槳。'))return;const r=await post('/bridge',on?'on=1':'on=0');if(!r.ok)alert(r.msg);tick()}
-async function setBat(t){if(t==D.batType){alert('已經是這個設定');return}if(t==1&&!confirm('確定已經換成 3000mAh 的 18650 電池？\n內建小電池用這個設定充電會過熱，有危險。'))return;const r=await post('/battery','t='+t);if(!r.ok)alert(r.msg);tick()}
+async function rebase(){if(!confirm('以飛控目前的數值當新的起點？\n請確認改過的設定已經實際飛過、沒有問題。'))return;const r=await post('/rebase');if(!r.ok)alert(r.msg);tick()}
 async function cancel(){await post('/cancel');tick()}
-async function loadBk(){try{const l=await J('/backups');l.sort((a,b)=>(parseInt(b.f.slice(2))||-1)-(parseInt(a.f.slice(2))||-1));
- $('bk').innerHTML=l.length?l.map(x=>`<tr><td>${x.f}</td><td><a class="dl" href="${BLE?'#':'/bk?f='+x.f}" onclick="${BLE?`dlBk('${x.f}');return false`:''}">下載${x.s?'（'+(x.s/1024).toFixed(1)+' KB）':''}</a></td></tr>`).join(''):row('目前沒有備份','')}catch(e){}}
+function fmtD(s){return s&&s.slice(0,8)!='00000000'?`${s.slice(4,6)}/${s.slice(6,8)} ${s.slice(9,11)}:${s.slice(11,13)}`:'日期不明'}
+function bkErr(id,e){console.warn('[backup list]',e);$(id).innerHTML='<span class="wn">備份清單讀取失敗</span> <button class="sec sm" onclick="loadBk()">重試</button>'}
+async function loadSdBk(){try{const r=await J('/sdbk','op=list');if(!r.ok){$('sdbst').textContent=r.msg;$('sdbk').innerHTML='';return}
+ $('sdbst').textContent=r.sd?'':'沒有記憶卡（只列裝置內的備份）';
+ $('sdbk').innerHTML=r.list.length?r.list.map(x=>`<tr><td>${fmtD(x.date)}<br><small class="dm">BF ${x.ver}・${x.src=='sd'?'記憶卡':'裝置'}</small></td><td>${x.ok?`<button class="sec sm" onclick="rsGo('${x.f}','${x.src}')">還原</button>`:'<small class="dm">'+(D&&D.cliValid?'版本不同':'先讀取')+'</small>'}</td></tr>`).join(''):row('這台飛控還沒有備份','')}catch(e){$('sdbk').innerHTML='';bkErr('sdbst',e)}}
+async function rsGo(f,src){if(!confirm('還原這份備份？\n只會改 PID／FF／D／搖桿手感，寫入前會先備份目前設定。'))return;const r=await post('/sdbk','op=plan&f='+encodeURIComponent(f)+'&src='+src);if(!r.ok){alert(r.msg);return}mOpen=true;tick()}
+async function loadBk(){loadSdBk();try{const l=await J('/backups');l.sort((a,b)=>(parseInt(b.f.slice(2))||-1)-(parseInt(a.f.slice(2))||-1));
+ $('bk').innerHTML=l.length?l.map(x=>`<tr><td>${x.f}</td><td><a class="dl" href="${BLE?'#':'/bk?f='+x.f}" onclick="${BLE?`dlBk('${x.f}');return false`:''}">下載${x.s?'（'+(x.s/1024).toFixed(1)+' KB）':''}</a></td></tr>`).join(''):row('目前沒有備份','')}catch(e){$('bk').innerHTML='';bkErr('bkst',e)}}
 let lastCf=false;
-function draw(d){D=d;
+// ---------------- 韌體更新：網站放 fw/latest.json＋加密簽章的 .ewpfw，本機驗證通過才會換 ----------------
+let fwL=null,fwChk=false,upBusy=false,upDone=false;const FWURL=BLE?'fw/':'https://fieldpro.ewpfpv.com/fw/';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function fwCheck(){if(fwL!==null||fwChk)return;fwChk=true;try{const c=new AbortController();setTimeout(()=>c.abort(),5000);const r=await fetch(FWURL+'latest.json',{cache:'no-store',signal:c.signal});fwL=r.ok?await r.json():false}catch(e){fwL=false}fwChk=false;if(D)fwShow(D)}
+function fwShow(d){if(upDone)return;const n=$('updn');let show=false,t='';
+ if(d.otaBad){show=true;t='<span class="wn">上次更新沒有成功，已自動回到原本的版本。</span><br>'}
+ if(d.ota==1&&!upBusy){show=true;t+='裝置正在更新：'+Math.floor(100*d.otaIn/Math.max(1,d.otaTotal))+'%'}
+ else if(d.ota==3&&!upBusy){show=true;t+='<span class="wn">'+d.otaMsg+'</span>'}
+ else if(fwL&&fwL.build>(d.fwb||0)){show=true;t+='有新版韌體 <b>'+fwL.tag+'</b>（目前 '+d.fw+'）'+(fwL.notes?'<br><small>'+fwL.notes+'</small>':'')}
+ $('updGo').style.display=(fwL&&fwL.build>(d.fwb||0)&&!upBusy&&d.ota!=1)?'':'none';
+ const manual=!BLE&&fwL===false;$('updFile').style.display=manual&&!upBusy?'':'none';
+ if(!upBusy)n.innerHTML=t;$('upd').style.display=show||upBusy?'':'none'}
+function upProg(f,msg){$('updp').style.display='';$('updb').style.width=Math.round(f*100)+'%';$('updn').innerHTML=msg+' '+Math.round(f*100)+'%<br><b>請勿關機，手機停在這一頁。</b>'}
+function upEnd(ok,msg){upBusy=false;upDone=ok;$('updp').style.display=ok?'':'none';$('updn').innerHTML=ok?'<span class="ok">'+msg+'</span>':'<span class="wn">'+msg+'</span>';$('updGo').style.display='none'}
+async function fwUpdate(){if(upBusy||!fwL)return;
+ if(!confirm('更新到 '+fwL.tag+'？\n約 1～3 分鐘。過程中不要關機、不要離開這一頁。飛控可以不接。\n更新失敗會保留原本的版本。'))return;
+ upBusy=true;fwShow(D);try{upProg(0,'下載中');const r=await fetch(FWURL+fwL.file.replace(/^fw\//,''),{cache:'no-store'});if(!r.ok)throw new Error('下載失敗');
+  const b=new Uint8Array(await r.arrayBuffer());if(BLE)await otaBle(b);else await otaWifi(b)}catch(e){upEnd(false,'更新沒有完成：'+e.message+'。原本的韌體不受影響。')}}
+async function fwPick(){const f=$('updIn').files[0];if(!f)return alert('請先選擇 .ewpfw 檔案');if(upBusy)return;
+ upBusy=true;fwShow(D);try{await otaWifi(new Uint8Array(await f.arrayBuffer()))}catch(e){upEnd(false,'更新沒有完成：'+e.message+'。原本的韌體不受影響。')}}
+function otaWifi(b){return new Promise((res,rej)=>{const x=new XMLHttpRequest(),fd=new FormData();fd.append('f',new Blob([b]),'fw.ewpfw');
+ x.upload.onprogress=e=>{if(e.lengthComputable)upProg(e.loaded/e.total,'傳送中')};
+ x.onload=()=>{try{const j=JSON.parse(x.responseText);if(j.st==2){upEnd(true,'更新完成，裝置重新開機中…約 10 秒後重新整理這一頁。');setTimeout(()=>location.reload(),12000);res()}else rej(new Error(j.msg||'裝置拒絕'))}catch(e){rej(new Error('回應錯誤'))}};
+ x.onerror=()=>rej(new Error('WiFi 中斷'));x.open('POST','/ota');x.send(fd)})}
+async function otaBle(b){const H=[...b.subarray(0,256)].map(v=>v.toString(16).padStart(2,'0')).join('');
+ const r=await J('/ota','op=begin&h='+H,{to:15000});if(r.st!=1)throw new Error(r.msg||'裝置拒絕更新');
+ const sv=await bt.dev.gatt.getPrimaryService(BS),dc=await sv.getCharacteristic(BD);let acked=0,nak=-1,last=Date.now();
+ dc.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;acked=v.getUint32(4,true);if(v.getUint8(8))nak=v.getUint32(0,true);last=Date.now()});await dc.startNotifications();
+ const d=b.subarray(256),N=d.length;let pos=0,cs=180;const WIN=16384;
+ while(acked<N){if(!bt.on)throw new Error('藍牙中斷');if(Date.now()-last>20000)throw new Error('裝置沒有回應');
+  if(nak>=0){pos=nak;nak=-1}
+  if(pos>=N||pos-acked>WIN){await sleep(15);continue}
+  const k=Math.min(cs,N-pos),c=new Uint8Array(4+k);new DataView(c.buffer).setUint32(0,pos,true);c.set(d.subarray(pos,pos+k),4);
+  try{await dc.writeValueWithoutResponse(c);pos+=k}catch(e){if(cs>16&&/length|size|MTU/i.test(e.message))cs=16;await sleep(30)}
+  upProg(acked/N,'傳送中')}
+ for(let i=0;i<40;i++){const e=await J('/ota','op=end',{to:15000});if(e.st==2){upEnd(true,'更新完成，裝置重新開機中…藍牙會自動重新連線。');return}if(!e.wait)throw new Error(e.msg||'驗證失敗');await sleep(500)}
+ throw new Error('等待驗證逾時')}
+function draw(d){D=d;fwCheck();fwShow(d);
  $('st').textContent=(BLE?'藍牙・':'')+d.usb+(d.usbOk?' · '+d.rx:'');$('btOff').style.display=BLE&&bt.on?'block':'none';
  const g=$('guide');g.textContent=d.guide;g.className='guide'+(d.gwarn?' w'+d.gwarn:'');
- $('dev').innerHTML=row('5V 供電',d.otg,d.otgOn?'ok':'')+row('輸出電壓',d.vbus+' V')+row('本機電池',d.vbat+' V・'+(d.bpct??'--')+'%'+(d.chgUnst?'・充電不穩':(d.chg==3?'・充飽':(d.chg==1||d.chg==2?'・充電中':''))),d.vbat<3.5?'wn':((d.chg>=1)?'ok':''))+row('USB',d.usb,d.usbOk?'ok':'')+row('韌體版本',d.fw)+row('電源暫存器',`<small style="font-family:monospace">${d.pmu||'--'}</small>`)+(d.pmuFix?row('設定被還原',d.pmuFix+' 次','wn'):'')+(d.vbat<3.5?row('電量提醒','低於 3.5V：5V 供電無法開啟（手機網頁照常可用），請先充電','wn'):'');
+ $('dev').innerHTML=row('5V 供電',d.otg+(d.otgOn?'（'+d.vbus+' V）':''),d.otgOn?'ok':'')+row('本機電池',d.vbat+' V・'+(d.bpct??'--')+'%'+(d.chgUnst?'・充電不穩':(d.chg==3?'・充飽':(d.chg==1||d.chg==2?'・充電中':''))),d.vbat<3.5?'wn':((d.chg>=1)?'ok':''))+row('USB',d.usb,d.usbOk?'ok':'')+row('韌體版本',d.fw)+(d.vbat<3.5?row('電量提醒','電量太低，無法供 5V，請先充電','wn'):'');
  const sc=d.sup==1?'ok':(d.sup==2?'ng':'wn');
- $('fc').innerHTML=row('韌體',d.fwn)+row('版本',d.ver)+row('支援狀態',d.sup?d.supMsg:'--',d.sup?sc:'')+row('MSP API',d.api)+row('飛控板',d.board)+row('機名',d.name)
+ $('fc').innerHTML=row('機名',d.name)+row('飛控板',d.board)+row('韌體',(d.fwn||'--')+' '+(d.ver||''))+row('支援',d.sup?d.supMsg:'--',d.sup?sc:'')
   +row('解鎖狀態',d.armed<0?'--':(d.armed?'已解鎖！':'上鎖（安全）'),d.armed==1?'ng':(d.armed==0?'ok':''));
  const br=!!d.bridge;$('brOn').style.display=br?'none':'block';$('brOff').style.display=br?'block':'none';$('brOn').disabled=!d.usbOk||d.job||d.confirm;
- $('brst').innerHTML=br?(d.brCli?'<span class="ok">■ 官方 App 已連線（'+(d.ble?'藍牙':'WiFi')+'），資料轉送中</span>':'<span class="wn">■ 官方 App 模式，等待 App 連線（藍牙 EWP-FIELD-PRO／WiFi 192.168.4.1：5761）</span>'):(d.usbOk?'':'<span class="dm">需先接上飛控才能切換</span>');
- if(!br)$('brst').innerHTML=`<b>目前模式：本機調參</b>・App 連線紀錄 ${d.brTry||0} 次<br>`+$('brst').innerHTML;
- if(br)$('brst').innerHTML+=`<br><span class="dm">診斷：App 連線 ${d.brConn} 次・收 ${d.brTx} B・送 ${d.brRx} B（連線 0 次＝手機的封包沒到本機）</span>`;
- else if(d.brTry)$('brst').innerHTML+=`<br><span class="wn">官方 App 已經連到本機 ${d.brTry} 次，但還沒切換模式，所以被拒絕。請按下方按鈕切換。</span>`;
- $('cfw').textContent=['寫入','切換到官方 App 模式','更改電池設定'][d.ckind]||'寫入';$('cfc').textContent=d.ckind==0?'取消這次寫入':'取消';
- $('batt').innerHTML=row('目前設定',d.batType?'外接 18650 3000mAh':'內建 470mAh')+row('充電電流',d.ichg+' mA')+row('自動供電',d.auto?(d.paused?'省電暫停中（按裝置任一鍵恢復）':'開啟'):'已用 BOOT 關閉',d.auto&&!d.paused?'ok':'wn')+(d.fcSelf?row('飛控電源','飛控自帶電源（本機只連資料）','ok'):'')+(d.fcBat>0?row('飛控電池',d.fcBat.toFixed(1)+' V'):'');
- let msg='';if(br)msg='目前是官方 App 模式，本機調參已停用。要回來請到「狀態」頁按「回到本機模式」';else if(!d.usbOk)msg='請先開啟 5V 並接上飛控';else if(d.sup!=1)msg=d.sup?d.supMsg:'正在辨識飛控…';else if(d.armed==1)msg='飛控已解鎖！請先上鎖';
+ $('brst').innerHTML=br?(d.brCli?'<span class="ok">■ 官方 App 接管中（'+(d.ble?'藍牙':'WiFi')+'）</span>':'<span class="wn">■ 官方 App 接管中，等待 App 連線</span>'):(d.usbOk?'':'<span class="dm">需先接上飛控才能切換</span>');
+ if(br&&!d.brCli)$('brst').innerHTML+=`<br><span class="dm">App 連線 ${d.brConn} 次・收 ${d.brTx} B・送 ${d.brRx} B</span>`;
+ else if(!br&&d.brTry)$('brst').innerHTML+=`<br><span class="wn">官方 App 想連線，請先按下方按鈕切換。</span>`;
+ $('cfw').textContent=['寫入','切換到官方 App 模式','更改電池設定','重設調整起點','還原 '+d.rdate+' 的備份'][d.ckind]||'寫入';
+ $('cft').innerHTML=d.confirm&&d.pend&&d.pend.length?'<tr><th>項目</th><th>目前</th><th>改成</th></tr>'+d.pend.map(x=>`<tr><td>${nm(x[0])}</td><td class="num">${x[1]}</td><td class="num">${x[2]}</td></tr>`).join(''):'';$('cfc').textContent=d.ckind==0?'取消這次寫入':'取消';
+ $('batt').innerHTML=row('電池',d.batType?'18650 3000mAh':'內建 470mAh')+row('充電電流',d.chg==1||d.chg==2?d.ichg+' mA':'未充電')+row('自動供電',d.auto?(d.paused?'省電暫停中（按裝置任一鍵恢復）':'開啟'):'已用 BOOT 關閉',d.auto&&!d.paused?'ok':'wn')+(d.fcSelf?row('飛控電源','飛控自帶電源（本機只連資料）','ok'):'')+row('分析過的飛控',(d.anlFc||0)+' 台・'+(d.anlN||0)+' 次');
+ let msg='';if(br)msg='官方 App 接管中：FIELD PRO 的寫入限制與自動備份不適用。要回來請到「狀態」頁按「回到本機模式」';else if(!d.usbOk)msg='請先開啟 5V 並接上飛控';else if(d.sup!=1)msg=d.sup?d.supMsg:'正在辨識飛控…';else if(d.armed==1)msg='飛控已解鎖！請先上鎖';
  $$('.tmsg').forEach(e=>{e.style.display=msg?'block':'none';e.textContent=msg});
  $$('.rb').forEach(b=>{b.disabled=!!msg||d.job||d.confirm||d.armed!=0;b.textContent=d.cliValid?'重新讀取飛控數值（會丟掉未送出的修改）':'讀取飛控目前數值';b.className='rb'+(d.cliValid?' sec':'')});
  if((lastJob&&!d.job)||(d.cliValid&&!lastValid))built=false;lastJob=d.job;lastValid=d.cliValid;
@@ -288,7 +342,9 @@ function draw(d){D=d;
  for(const n in d.p){const p=d.p[n];if(!p.c)continue;const c=p.c==='N/A'?'wn':(p.c.toLowerCase()===String(p.m).toLowerCase()?'ok':'ng');h+=`<tr><td>${p.n}</td><td class="num">${p.m||'--'}</td><td class="num ${c}">${p.c}</td></tr>`}
  if(PL)showPlan();
  $('cmp').innerHTML=(d.cmp[0]+d.cmp[1]?`<tr><td colspan=3>一致 ${d.cmp[0]}／不一致 ${d.cmp[1]}／讀不到 ${d.cmp[2]}</td></tr>`:'')+h}
-let tb=false;async function tick(){if(BLE&&!bt.on)return;if(tb)return;tb=true;try{draw(await J('/api'))}catch(e){$('st').textContent=BLE?'藍牙連線中斷':'離線（請連 WiFi：EWP-FIELD-PRO）'}tb=false}
+function nowT(){const d=new Date();return[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join('')}
+function today(){const d=new Date();return''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+let tb=false;async function tick(){if(BLE&&!bt.on)return;if(tb||upBusy)return;tb=true;try{draw(await J('/api','d='+today()+'&t='+nowT()))}catch(e){$('st').textContent=BLE?'藍牙連線中斷':'離線（請連 WiFi：EWP-FIELD-PRO）'}tb=false}
 // ===== 黑盒分析（EWP Tune Lab）=====
 const MK=te.encode('H Product:Blackbox flight data recorder');
 let tlReady=false,tlPend=null,PL=null;
@@ -315,6 +371,15 @@ async function bbFetch(){const b=$('bbBtn');b.disabled=true;bbProg(null);
   setBb(`已讀取最近一次飛行（${(log.length/1024).toFixed(0)} KB），開始分析…`,'ok');await tlOpen(log,'FIELD_PRO_最近一次飛行.bbl')}
  catch(e){setBb('讀取失敗：'+e.message,'ng')}
  finally{b.disabled=false;setTimeout(()=>bbProg(null),1500)}}
+async function bbSave(){if(D&&!D.sd){setBb('未插入記憶卡，無法儲存','ng');return}const r=await post('/bbsave');if(!r.ok){setBb(r.msg,'ng');return}setBb('儲存中…');
+ const w=setInterval(()=>{if(!D)return;if(D.job){setBb('儲存中… '+(D.bbTotal?Math.floor(100*D.bbDone/D.bbTotal)+'%':''));return}clearInterval(w);setBb(D.resMsg||'',D.res==1?'ok':'ng');loadSdBb()},1000)}
+async function loadSdBb(){try{const r=await J('/sdls','d=bb');$('sdbbs').style.display=r.ok&&r.list.length?'block':'none';if(!r.ok)return;
+ r.list.sort((a,b)=>a.n<b.n?1:-1);$('sdbb').innerHTML=r.list.map(x=>`<tr><td>${fmtD(x.n)}<br><small class="dm">${(x.s/1024).toFixed(0)} KB</small></td><td><button class="sec sm" onclick="sdAna('${x.p}')">分析</button> <button class="sec sm" onclick="sdDl('${x.p}')">下載</button></td></tr>`).join('')}catch(e){}}
+async function sdFetch(p){bbProg(0);try{return await call('/sdget','f='+encodeURIComponent(p),{bin:true,to:600000,prog:bbProg})}finally{setTimeout(()=>bbProg(null),1000)}}
+async function sdAna(p){try{setBb('從記憶卡讀取…');const b=await sdFetch(p);let i=-1;for(let k=b.length-MK.length;k>=0;k--){if(b[k]===MK[0]&&MK.every((c,j)=>b[k+j]===c)){i=k;break}}
+ if(i<0){setBb('檔案裡找不到黑盒紀錄','ng');return}const log=b.slice(i);if(log.length>12*1024*1024){setBb('最近一次紀錄超過 12MB，太大','ng');return}
+ setBb(`已讀取（${(log.length/1024).toFixed(0)} KB），開始分析…`,'ok');await tlOpen(log,p.split('/').pop())}catch(e){setBb('讀取失敗：'+e.message,'ng')}}
+async function sdDl(p){try{const b=await sdFetch(p);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b]));a.download=p.split('/').pop();document.body.appendChild(a);a.click();a.remove()}catch(e){alert('下載失敗：'+e.message)}}
 async function bbFile(inp){const f=inp.files[0];inp.value='';if(!f)return;if(f.size>64*1024*1024){setBb('檔案超過 64MB，太大。','ng');return}
  setBb(`已選擇 ${f.name}（${(f.size/1024).toFixed(0)} KB），開始分析…`,'ok');tlOpen(new Uint8Array(await f.arrayBuffer()),f.name)}
 function tlShow(){$('tlw').classList.add('on')}
@@ -331,6 +396,7 @@ async function tlOpen(buf,name){const m={ewp:1,type:'load',buf:buf.buffer.slice(
  if(tlReady)f.contentWindow.postMessage(m,location.origin);else tlPend=m}
 addEventListener('message',ev=>{if(ev.origin!==location.origin)return;const m=ev.data;if(!m||!m.ewp)return;
  if(m.type==='ready'){tlReady=true;if(tlPend){$('tlf').contentWindow.postMessage(tlPend,location.origin);tlPend=null}}
+ else if(m.type==='done'){post('/stat','e=a')}
  else if(m.type==='apply'){PL=m.plan;$('tlw').classList.remove('on');showPlan();$$('nav a').forEach(a=>{if(a.dataset.p=='a')a.click()})}
  else if(m.type==='close'){$('tlw').classList.remove('on')}});
 function verKey(v){v=String(v||'');let m=v.match(/^(\d+)\.(\d+)/);if(!m)return'';return(+m[1]>=2025)?m[1]+'.'+m[2]:m[1]+'.'+m[2]}
