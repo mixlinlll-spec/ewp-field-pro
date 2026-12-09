@@ -1,12 +1,12 @@
 <!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>EWP FIELD PRO</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0d0f12">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>EWP FIELD PRO</title><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0d0f12">
 <style>
 :root{--bg:#0d0f12;--pn:#161a1f;--ln:#262c33;--tx:#e6e8eb;--dm:#8a929c;--rd:#e5322d;--ok:#3ccf6e;--wn:#f0a030;
 --cP:#4da3ff;--cI:#3ccf6e;--cD:#f0a030;--cX:#e8c547;--cF:#c084fc;--cR:#ff5a52;--cPi:#3ccf6e;--cY:#4da3ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding-bottom:90px}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 14px 0;border-bottom:2px solid var(--rd)}
 .top{display:flex;justify-content:space-between;align-items:center}
-h1{margin:0;font-size:18px;letter-spacing:.06em}h1 b{color:var(--rd)}small{color:var(--dm)}
+h1{margin:0;font-size:18px;letter-spacing:.06em;display:flex;align-items:center;gap:10px;font-style:italic}.lg{height:20px;width:auto;display:block}small{color:var(--dm)}
 nav{display:flex;gap:2px;margin-top:6px;overflow-x:auto}nav a{padding:9px 11px;color:var(--dm);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;font-size:16px}
 nav a.on{color:var(--tx);border-color:var(--rd)}
 .pg{display:none}.pg.on{display:block}
@@ -53,7 +53,7 @@ canvas{display:block;width:100%;height:220px;background:#0b0d10}
 .tlw{position:fixed;inset:0;z-index:20;background:#0d0e10;display:none}.tlw.on{display:block}.tlw iframe{width:100%;height:100%;border:0}
 .lv{display:inline-block;min-width:44px;padding:0 6px;margin-right:6px;border-radius:4px;font-size:13px;font-weight:700;text-align:center;color:#0d0f12}
 </style></head><body>
-<header><div class="top"><h1><b>EWP</b> FIELD PRO</h1><small id="st">連線中…</small></div>
+<header><div class="top"><h1><svg class="lg" viewBox="0 0 600 103" role="img" aria-label="EWP"><path fill="#FF0204" d="M211.5 1.2L210.5 0.5L199.2 0.2L66.5 0.8L64.2 3.0L59.5 11.0L56.5 14.8L49.8 25.5L48.2 27.0L47.5 28.8L40.2 39.0L33.5 50.0L32.2 51.0L31.8 52.5L26.5 59.8L25.5 62.0L24.5 62.8L23.5 65.0L20.2 69.2L19.8 70.8L16.5 75.0L16.0 76.5L12.5 81.0L12.0 82.5L10.5 84.2L7.5 89.8L0.2 100.0L0.0 101.5L1.5 102.2L163.0 102.0L180.2 80.2L181.2 79.5L182.2 77.8L181.8 76.8L69.5 76.8L67.5 76.5L66.8 75.2L72.2 66.0L74.5 64.2L157.2 64.2L158.2 63.8L179.2 39.8L179.0 39.0L91.0 38.8L90.0 37.5L91.5 35.8L96.2 27.2L97.5 26.5L192.0 26.2L193.2 25.8L195.2 23.5L198.2 19.0L199.5 18.0L204.2 11.2L207.2 8.0ZM213.5 101.2L213.8 101.8L215.5 102.2L256.2 102.2L257.5 101.8L263.2 95.5L264.5 93.5L270.2 87.8L273.5 83.5L287.2 68.8L288.0 67.2L291.2 64.2L296.2 58.2L298.8 55.8L299.8 55.5L300.5 56.2L301.5 61.8L302.5 80.8L303.5 85.0L304.5 101.8L308.0 102.2L348.8 102.0L351.2 99.8L358.0 91.2L361.5 87.8L373.8 73.2L375.5 71.8L382.5 63.0L388.0 57.2L399.8 43.2L401.5 41.8L401.8 41.0L403.5 39.5L414.2 27.0L415.8 26.2L551.2 26.2L552.0 27.0L552.0 28.2L547.8 35.5L544.0 38.2L541.0 38.8L454.0 38.5L421.8 39.0L420.5 40.0L419.5 42.2L410.5 55.8L409.5 58.0L408.2 59.0L405.5 64.0L404.5 64.8L404.0 66.5L400.2 71.0L397.8 75.8L394.5 79.8L393.5 81.8L392.5 82.5L390.2 86.8L385.2 94.2L384.5 94.8L380.5 101.5L381.2 102.0L427.2 102.0L429.5 99.8L431.8 96.5L432.2 95.0L435.2 91.5L438.2 86.2L439.2 85.5L440.5 83.0L443.2 79.8L443.5 78.8L445.2 76.8L452.2 66.2L454.5 64.2L559.2 64.2L562.2 63.8L564.0 62.8L568.0 61.8L574.0 58.0L577.2 54.8L581.2 49.2L582.2 47.0L583.5 45.8L589.8 35.2L591.2 33.8L592.2 31.2L597.2 23.8L599.0 18.2L599.2 15.0L597.5 9.0L594.0 4.8L588.0 1.0L583.2 0.0L387.2 0.2L386.0 1.0L382.2 5.0L377.5 11.5L368.5 22.2L367.8 23.8L364.5 27.0L360.0 33.5L356.5 37.0L351.5 44.0L348.5 47.0L344.8 51.8L343.0 52.5L342.2 51.2L342.5 1.0L340.2 0.2L302.5 0.2L300.8 0.5L298.5 2.2L289.5 13.8L286.2 17.2L281.5 23.8L276.5 29.2L271.5 36.2L268.5 39.0L263.5 46.0L260.5 49.0L260.0 50.2L258.0 51.5L257.2 50.8L258.2 25.2L259.2 20.2L260.0 3.8L259.8 1.2L259.0 0.5L254.5 0.2L215.5 0.2L214.0 1.5L214.2 14.0L213.8 36.2Z"/></svg><span>FIELD PRO</span></h1><small id="st">連線中…</small></div>
 <nav><a href="#" data-p="s" class="on">狀態</a><a href="#" data-p="t">PID</a><a href="#" data-p="r">搖桿手感</a><a href="#" data-p="a">黑盒分析</a><a href="#" data-p="f">濾波／馬達</a><a href="#" data-p="b">備份</a><a href="#" data-p="c">核對</a></nav></header>
 
 <div class="pg on" id="pg-s">
