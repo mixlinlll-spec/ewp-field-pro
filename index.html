@@ -61,8 +61,9 @@ canvas{display:block;width:100%;height:220px;background:#0b0d10}
 <section id="upd" style="display:none"><h2>韌體更新</h2><div class="note" id="updn" style="font-size:16px;color:var(--tx)"></div><div class="prog" id="updp" style="display:none"><i id="updb"></i></div>
 <button id="updGo" onclick="fwUpdate()" style="display:none">更新韌體</button>
 </section>
+<details id="dlFw" style="display:none"><summary>沒有藍牙／藍牙更新太慢？改用 WiFi 更新</summary><div class="note" style="font-size:15px;color:var(--tx)">1. 在有網路的地方下載更新檔：<a id="dlA" href="#" download style="color:var(--ok)">下載更新檔</a><br>2. 手機連 WiFi「EWP-FIELD-PRO」（密碼 ewpfpv1234）。<br>3. 瀏覽器開 192.168.4.1，到「狀態」頁最上面的「用更新檔更新韌體」選這個檔案。<br>WiFi 傳輸約 1 分鐘，比藍牙快很多。更新中請保持裝置充電。</div></details>
 <section><h2>本機</h2><table id="dev"></table></section>
-<details id="updFile" style="display:none"><summary>用更新檔更新韌體</summary><div class="note">先在有網路的地方到 fieldpro.ewpfpv.com 下載 .ewpfw，再回來選檔。</div><input type="file" id="updIn" accept=".ewpfw" style="margin:0 12px 10px;color:var(--tx)"><button class="sec" onclick="fwPick()">用這個檔案更新</button></details>
+<details id="updFile" style="display:none"><summary>用更新檔更新韌體</summary><div class="note">先在有網路的地方到 fieldpro.ewpfpv.com 下載 .ewpfw，再回來選檔。</div><input type="file" id="updIn" style="margin:0 12px 10px;color:var(--tx)"><button class="sec" onclick="fwPick()">用這個檔案更新</button></details>
 <section><h2>飛控</h2><table id="fc"></table></section>
 <section id="brs"><h2>官方 Betaflight App 模式</h2><div class="note" style="font-size:15px;color:var(--tx)" id="brn">本機當轉接器，由官方 App 接管飛控。<b class="wn">FIELD PRO 的寫入限制與自動備份不適用，務必拆槳。</b></div>
 <details><summary>怎麼連線</summary><div class="note" style="color:var(--tx)"><b>手機：</b>官方 Betaflight App（Android）→「藍牙」→ 選 EWP-FIELD-PRO。裝置會問要不要切換。<br><b>電腦：</b>連本機 WiFi，Betaflight App 連 192.168.4.1：5761。</div></details>
@@ -148,7 +149,7 @@ $$('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();$$('nav a').forEach(x=>x
 const BLE=location.protocol==='https:',POSTS=['/read','/write','/cancel','/bridge','/battery','/rebase','/stat','/bbsave'];
 const BD='e7a10004-5f2c-4b8e-9d3a-7c1e0f9a2b40',BA='e7a10005-5f2c-4b8e-9d3a-7c1e0f9a2b40',BS='e7a10001-5f2c-4b8e-9d3a-7c1e0f9a2b40',BQ='e7a10002-5f2c-4b8e-9d3a-7c1e0f9a2b40',BR='e7a10003-5f2c-4b8e-9d3a-7c1e0f9a2b40';
 const te=new TextEncoder(),td=new TextDecoder();
-let bt={dev:null,rq:null,on:false,q:Promise.resolve(),buf:new Uint8Array(0),pend:null,id:0,drop:false,busy:false};
+let bt={dev:null,rq:null,on:false,q:Promise.resolve(),buf:new Uint8Array(0),pend:null,id:0,drop:false,busy:false,retry:false};
 function btData(ev){const v=ev.target.value,a=new Uint8Array(v.buffer,v.byteOffset,v.byteLength),n=new Uint8Array(bt.buf.length+a.length);n.set(bt.buf);n.set(a,bt.buf.length);bt.buf=n;
  for(;;){const nl=bt.buf.indexOf(10);if(nl<0)return;const h=td.decode(bt.buf.subarray(0,nl)).split(' ');if(h[0][0]!=='#'||h.length<3){bt.buf=bt.buf.slice(nl+1);continue}
   const len=+h[2];if(bt.buf.length<nl+1+len){if(bt.pend&&bt.pend.prog)bt.pend.prog((bt.buf.length-nl-1)/len);return}
@@ -166,11 +167,12 @@ async function btConnect(){const m=$('btmsg');bt.drop=false;
  if(!navigator.bluetooth){m.innerHTML='<span class="wn">這個瀏覽器不支援藍牙網頁。請用 Android 手機的 Chrome 開啟本頁；iPhone 請改用 WiFi。</span>';return}
  try{if(!bt.dev){bt.dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'EWP-FIELD'}],optionalServices:[BS]});bt.dev.addEventListener('gattserverdisconnected',btLost)}
   m.textContent='連線中…';const g=await bt.dev.gatt.connect(),sv=await g.getPrimaryService(BS);bt.rq=await sv.getCharacteristic(BQ);const rs=await sv.getCharacteristic(BR);
-  rs.addEventListener('characteristicvaluechanged',btData);await rs.startNotifications();bt.on=true;$('btov').classList.remove('on');m.textContent='';tick()}
- catch(e){m.innerHTML='<span class="wn">'+(e.name==='NotFoundError'?'沒有選到裝置。請再按一次，選 EWP-FIELD-PRO。':'連線失敗：'+e.message+'。請確認本機已開機；官方 App 正連著本機時請先中斷。')+'</span>'}}
+  rs.addEventListener('characteristicvaluechanged',btData);await rs.startNotifications();bt.on=true;bt.retry=false;$('btov').classList.remove('on');m.textContent='';tick()}
+ catch(e){if(bt.retry&&!bt.drop&&!bt.on)setTimeout(btConnect,2000);   // 中斷後自動重連：這次失敗就 2 秒後再試，直到連上或使用者主動中斷
+  m.innerHTML='<span class="wn">'+(e.name==='NotFoundError'?'沒有選到裝置。請再按一次，選 EWP-FIELD-PRO。':'連線失敗：'+e.message+'。請確認本機已開機；官方 App 正連著本機時請先中斷。')+'</span>'}}
 function btLost(){bt.on=false;const p=bt.pend;if(p){clearTimeout(p.t);bt.pend=null;p.rej(new Error('藍牙中斷'))}$('st').textContent='藍牙已中斷';
  if(bt.drop){$('btov').classList.add('on');$('btmsg').textContent='已中斷藍牙。官方 App 用完後，按上面按鈕重新連線。';return}
- $('btov').classList.add('on');$('btmsg').textContent='藍牙中斷，正在重新連線…';setTimeout(()=>{if(!bt.on&&!bt.drop)btConnect()},1500)}
+ $('btov').classList.add('on');$('btmsg').textContent='藍牙中斷，正在重新連線…';bt.retry=true;setTimeout(()=>{if(!bt.on&&!bt.drop)btConnect()},1500)}
 function btDrop(){bt.drop=true;if(bt.dev&&bt.dev.gatt.connected)bt.dev.gatt.disconnect()}
 async function dlBk(f){try{const d=await call('/bk','f='+encodeURIComponent(f),{bin:true,to:60000});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'text/plain'}));a.download='EWP_'+f;document.body.appendChild(a);a.click();a.remove()}catch(e){alert('下載失敗：'+e.message)}}
 const row=(k,v,c='')=>`<tr><td>${k}</td><td class="${c}">${v===''||v==null?'--':v}</td></tr>`;
@@ -269,19 +271,24 @@ let lastCf=false;
 // ---------------- 韌體更新：網站放 fw/latest.json＋加密簽章的 .ewpfw，本機驗證通過才會換 ----------------
 let fwL=null,fwChk=false,upBusy=false,upDone=false;const FWURL=BLE?'fw/':'https://fieldpro.ewpfpv.com/fw/';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function fwCheck(){if(fwL!==null||fwChk)return;fwChk=true;try{const c=new AbortController();setTimeout(()=>c.abort(),5000);const r=await fetch(FWURL+'latest.json',{cache:'no-store',signal:c.signal});fwL=r.ok?await r.json():false}catch(e){fwL=false}fwChk=false;if(D)fwShow(D)}
+async function fwCheck(){if(fwL!==null||fwChk)return;fwChk=true;try{const c=new AbortController();setTimeout(()=>c.abort(),5000);const r=await fetch(FWURL+'latest.json',{cache:'no-store',signal:c.signal});fwL=r.ok?await r.json():false}catch(e){fwL=false}fwChk=false;
+ if(BLE&&fwL&&fwL.file){$('dlA').href=FWURL+fwL.file.replace(/^fw\//,'');$('dlA').textContent='下載更新檔（'+fwL.tag+'，'+(fwL.size/1048576).toFixed(1)+' MB）';$('dlFw').style.display=''}
+ if(D)fwShow(D)}
+if(BLE)setTimeout(fwCheck,300);
 function fwShow(d){if(upDone)return;const n=$('updn');let show=false,t='';
  if(d.otaBad){show=true;t='<span class="wn">上次更新沒有成功，已自動回到原本的版本。</span><br>'}
  if(d.ota==1&&!upBusy){show=true;t+='裝置正在更新：'+Math.min(100,Math.floor(100*d.otaIn/Math.max(1,d.otaTotal)))+'%'}
  else if(d.ota==3&&!upBusy){show=true;t+='<span class="wn">'+d.otaMsg+'</span>'}
  else if(fwL&&fwL.build>(d.fwb||0)){show=true;const pw=d.vbus>=4.4||d.bpct>=50;t+='有新版韌體 <b>'+fwL.tag+'</b>（目前 '+d.fw+'）'+(fwL.notes?'<br><small>'+fwL.notes+'</small>':'')+(pw?'<br><span style="font-size:14px;color:var(--dm)">請接上充電線，或本機電量 50% 以上再更新</span>':'<br><span class="wn">本機電量 '+d.bpct+'%、未充電：請接上充電線再更新</span>')}
- $('updGo').style.display=(fwL&&fwL.build>(d.fwb||0)&&!upBusy&&d.ota!=1&&(d.vbus>=4.4||d.bpct>=50))?'':'none';
+ const oldBle=BLE&&(d.fwb||0)<13;
+ if(oldBle&&fwL&&fwL.build>(d.fwb||0)&&!upBusy){t+='<br><span class="wn">這台是舊版韌體（build '+(d.fwb||0)+'），藍牙更新不穩定。第一次請用 USB 燒錄，或用下方「WiFi 更新」。之後的版本就能用藍牙更新。</span>'}
+ $('updGo').style.display=(fwL&&fwL.build>(d.fwb||0)&&!upBusy&&d.ota!=1&&!oldBle&&(d.vbus>=4.4||d.bpct>=50))?'':'none';
  const manual=!BLE&&fwL===false;$('updFile').style.display=manual&&!upBusy?'':'none';
  if(!upBusy)n.innerHTML=t;$('upd').style.display=show||upBusy?'':'none'}
-function upProg(f,msg){$('updp').style.display='';$('updb').style.width=Math.round(f*100)+'%';$('updn').innerHTML=msg+' '+Math.round(f*100)+'%<br><b>請勿關機，手機停在這一頁。</b>'}
+let upT=0;function upProg(f,msg,x,force){const n=Date.now();if(!force&&n-upT<250)return;upT=n;if(typeof x==='function')x=x();$('updp').style.display='';$('updb').style.width=Math.round(f*100)+'%';$('updn').innerHTML=msg+' '+Math.round(f*100)+'%'+(x?'・'+x:'')+'<br><b>請勿關機，手機停在這一頁，螢幕保持亮著。</b>'}
 function upEnd(ok,msg){upBusy=false;upDone=ok;$('updp').style.display=ok?'':'none';$('updn').innerHTML=ok?'<span class="ok">'+msg+'</span>':'<span class="wn">'+msg+'</span>';$('updGo').style.display='none'}
 async function fwUpdate(){if(upBusy||!fwL)return;
- if(!confirm('更新到 '+fwL.tag+'？\n約 1～3 分鐘。更新中請保持充電，或本機電量 50% 以上。\n過程中不要關機、不要離開這一頁，裝置螢幕會保持亮著。飛控可以不接。\n更新失敗會保留原本的版本。'))return;
+ if(!confirm('更新到 '+fwL.tag+'？\n約 1～3 分鐘（依手機而定）。更新中請保持充電，或本機電量 50% 以上。\n過程中不要關機、不要離開這一頁，裝置螢幕會保持亮著。飛控可以不接。\n更新失敗會保留原本的版本。'))return;
  upBusy=true;fwShow(D);try{upProg(0,'下載中');const r=await fetch(FWURL+fwL.file.replace(/^fw\//,''),{cache:'no-store'});if(!r.ok)throw new Error('下載失敗');
   const b=new Uint8Array(await r.arrayBuffer());if(BLE)await otaBle(b);else await otaWifi(b)}catch(e){upEnd(false,'更新沒有完成：'+e.message+'。原本的韌體不受影響。')}}
 async function fwPick(){const f=$('updIn').files[0];if(!f)return alert('請先選擇 .ewpfw 檔案');if(upBusy)return;
@@ -290,26 +297,66 @@ function otaWifi(b){return new Promise((res,rej)=>{const x=new XMLHttpRequest(),
  x.upload.onprogress=e=>{if(e.lengthComputable)upProg(e.loaded/e.total,'傳送中')};
  x.onload=()=>{try{const j=JSON.parse(x.responseText);if(j.st==2){upEnd(true,'更新完成，裝置重新開機中…約 10 秒後重新整理這一頁。');setTimeout(()=>location.reload(),12000);res()}else rej(new Error(j.msg||'裝置拒絕'))}catch(e){rej(new Error('回應錯誤'))}};
  x.onerror=()=>rej(new Error('WiFi 中斷'));x.open('POST','/ota');x.send(fd)})}
-async function otaBle(b){const H=[...b.subarray(0,256)].map(v=>v.toString(16).padStart(2,'0')).join('');
- const r=await J('/ota','op=begin&h='+H,{to:15000});if(r.st!=1)throw new Error(r.msg||'裝置拒絕更新');
- const sv=await bt.dev.gatt.getPrimaryService(BS),dc=await sv.getCharacteristic(BD);const d=b.subarray(256),N=d.length;let acked=0,nak=-1,last=Date.now(),kick=Date.now();
- // 確認封包固定 9 bytes：[u32 已收到][u32 已處理][u8 NAK]。09B 以前的裝置偶爾會把手機剛寫入的資料當通知送回來（藍牙同一個特徵的競爭），
- // 數字會亂跳（曾顯示 266340%）→ 長度不對、數值不合理的一律丟掉，只認合理的確認
- let ac=dc;try{ac=await sv.getCharacteristic(BA)}catch(e){}   // 09D 起確認走獨立特徵；舊韌體沒有就用 e7a10004
- ac.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;if(v.byteLength!==9)return;
+async function otaBle(b){
+ if(((D&&D.fwb)||0)<13)throw new Error('這台的韌體（build '+((D&&D.fwb)||0)+'）藍牙更新不穩定，請先用 USB 或 WiFi 更新到 TEST 09D 以上');
+ const H=[...b.subarray(0,256)].map(v=>v.toString(16).padStart(2,'0')).join('');
+ const d=b.subarray(256),N=d.length;let acked=0,rx=0,nak=-1,last=Date.now(),kick=Date.now(),dc=null,ac=null,cs=180,pos=0,nakX=-1,nakT=0,sent=[],wl=null,errs=0,t0=Date.now(),hist=[];
+ // 確認封包固定 9 bytes：[u32 已收到][u32 已處理][u8 NAK]。長度不對、數值不合理的一律丟掉
+ const onAck=e=>{const v=e.target.value;if(!v||v.byteLength!==9)return;
   const x=v.getUint32(0,true),y=v.getUint32(4,true),f=v.getUint8(8);if(f>1||x>N||y>x||y<acked)return;
-  if(f)nak=x;if(y>acked)kick=Date.now();acked=y;last=Date.now()});await ac.startNotifications();
- let pos=0,cs=180;const WIN=16384;
- while(acked<N){if(!bt.on)throw new Error('藍牙中斷');if(Date.now()-last>20000)throw new Error('裝置沒有回應');
-  if(nak>=0){pos=nak;nak=-1}
-  if(pos>=N||pos-acked>WIN){if(Date.now()-kick>2000){kick=Date.now();   // 2 秒沒進度：全部送完就直接問裝置是否收齊；不然從最後確認處重送（裝置會回報正確位置）
-    if(pos>=N){const e=await J('/ota','op=end',{to:15000});if(e.st==2){upEnd(true,'更新完成，裝置重新開機中…藍牙會自動重新連線。');return}if(!e.wait)throw new Error(e.msg||'驗證失敗');last=Date.now()}
-    pos=acked}await sleep(15);continue}
-  const k=Math.min(cs,N-pos),c=new Uint8Array(4+k);new DataView(c.buffer).setUint32(0,pos,true);c.set(d.subarray(pos,pos+k),4);
-  try{await dc.writeValueWithoutResponse(c);pos+=k}catch(e){if(cs>16&&/length|size|MTU/i.test(e.message))cs=16;await sleep(30)}
-  upProg(Math.min(1,acked/N),'傳送中')}
- for(let i=0;i<40;i++){const e=await J('/ota','op=end',{to:15000});if(e.st==2){upEnd(true,'更新完成，裝置重新開機中…藍牙會自動重新連線。');return}if(!e.wait)throw new Error(e.msg||'驗證失敗');await sleep(500)}
- throw new Error('等待驗證逾時')}
+  if(f){if(!(x===nakX&&Date.now()-nakT<600)){nak=x;nakX=x;nakT=Date.now()}}   // 重送後還在路上的舊包會再觸發 NAK：同一位置 0.6 秒內只理一次
+  if(y>acked){kick=Date.now()}acked=y;if(x>rx)rx=x;last=Date.now()};
+ // 取得特徵並訂閱確認（開始前就要訂閱；斷線重連後要重做）
+ const attach=async()=>{const sv=await bt.dev.gatt.getPrimaryService(BS);dc=await sv.getCharacteristic(BD);ac=await sv.getCharacteristic(BA);ac.addEventListener('characteristicvaluechanged',onAck);await ac.startNotifications()};
+ try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}   // 更新中不讓手機螢幕關掉
+ try{
+  await attach();
+  const r=await J('/ota','op=begin&h='+H,{to:15000});if(r.st!=1)throw new Error(r.msg||'裝置拒絕更新');
+  // 依裝置回報的 MTU 決定每包大小（ATT 資料＝MTU−3，再扣 4 bytes 位址）；Chrome 單筆寫入上限 512
+  cs=r.mtu>=23?Math.max(16,Math.min(504,r.mtu-7)):180;
+  const slow=cs<100?'・這支手機的藍牙封包很小，會比較慢，建議改用 WiFi 更新':'';
+  const rate=()=>{const n=Date.now();hist.push([n,acked]);while(hist.length>2&&n-hist[0][0]>8000)hist.shift();const a=hist[0],dt=(n-a[0])/1000;if(dt<2)return'';const sp=(acked-a[1])/dt;if(sp<=0)return'';const left=Math.ceil((N-acked)/sp);return Math.round(sp/1024*1.0)+' KB/s・約剩 '+(left>=90?Math.round(left/60)+' 分鐘':left+' 秒')};
+  const reconnect=async()=>{   // 藍牙中斷：裝置會保留已收資料 60 秒，等網頁自動重連後從斷點續傳
+   const tw=Date.now();upProg(Math.min(1,acked/N),'藍牙中斷，重新連線中…',null,true);
+   while(!bt.on&&Date.now()-tw<60000)await sleep(300);
+   if(!bt.on)throw new Error('藍牙中斷超過 60 秒');
+   for(let i=0;i<5;i++){try{await attach();break}catch(e){if(i==4)throw e;await sleep(500)}}
+   const s2=await J('/ota','op=st',{to:15000});
+   if(s2.st==2){return 'done'}
+   if(s2.st!=1){let why=s2.msg||'裝置已放棄更新';
+    if(s2.st==0){try{const a=await J('/api','d='+today()+'&t='+nowT());const RR={1:'重新上電',3:'軟體重開',4:'程式當機',5:'中斷看門狗',6:'任務看門狗',7:'看門狗',9:'電壓過低（斷電偵測）'};why='裝置在更新中重新開機了（原因：'+(RR[a.rr]||('代碼 '+a.rr))+'，已開機 '+a.up+' 秒）。請接上充電線後重試'}catch(e){}}
+    throw new Error(why)}
+   pos=s2.rx;rx=s2.rx;acked=Math.max(0,Math.min(s2.in,N));hist=[];nak=-1;last=kick=Date.now();errs=0;return ''};
+  const finish=()=>{upEnd(true,'更新完成，裝置重新開機中…藍牙會自動重新連線。')};
+  if(window.__COSIM)window.__dbg=()=>({pos,acked,rx,cs,nak,N,errs,kick:Date.now()-kick,last:Date.now()-last});   // 共模擬測試用
+  while(acked<N){
+   if(!bt.on){if(await reconnect()==='done')return finish();continue}
+   if(Date.now()-last>20000)throw new Error('裝置沒有回應');
+   if(nak>=0){   // 裝置回報的斷點落在我們某一包的中間＝那一包被手機截短了（真正掉包一定是整包不見）：每包長度改成實際收到的長度
+    const m=sent.find(q=>nak>q[0]&&nak<q[0]+q[1]);if(m&&nak-m[0]>=12&&nak-m[0]<cs)cs=nak-m[0];
+    pos=Math.max(nak,0);nak=-1}
+   if(pos>=N||pos-acked>36864){
+    if(Date.now()-kick>2000){kick=Date.now();   // 2 秒沒進度：全部送完就直接問裝置是否收齊；不然從裝置確認收到的位置重送（重複的裝置會丟掉）
+     if(pos>=N){try{const e=await J('/ota','op=end',{to:15000});if(e.st==2)return finish();if(!e.wait)throw new Error(e.msg||'驗證失敗');last=Date.now()}catch(e){if(bt.on)throw e}}
+     pos=Math.max(rx,acked)}
+    await sleep(10);continue}
+   const k=Math.min(cs,N-pos),c=new Uint8Array(4+k);new DataView(c.buffer).setUint32(0,pos,true);c.set(d.subarray(pos,pos+k),4);
+   try{await dc.writeValueWithoutResponse(c);sent.push([pos,k]);if(sent.length>64)sent.shift();pos+=k;errs=0}catch(e){
+    if(!bt.on)continue;
+    if(cs>16&&/length|size|MTU|too long/i.test(e.message))cs=Math.max(16,cs>>1);
+    if(++errs>200)throw new Error('藍牙寫入一直失敗：'+e.message);
+    await sleep(30)}
+   upProg(Math.min(1,acked/N),'傳送中',()=>rate()+slow)}
+  for(let i=0;i<60;i++){
+   if(!bt.on){if(await reconnect()==='done')return finish();continue}
+   try{const e=await J('/ota','op=end',{to:15000});if(e.st==2)return finish();if(!e.wait)throw new Error(e.msg||'驗證失敗')}catch(e){if(bt.on)throw e}
+   await sleep(500)}
+  throw new Error('等待驗證逾時')
+ }catch(e){   // 失敗時附上診斷資料（回報問題用）
+  let dg='｜手機每包 '+cs+'B・已確認 '+acked+'/'+N;
+  try{if(bt.on){const s=await J('/ota','op=st',{to:4000});dg+='｜裝置 MTU '+s.mtu+'・收 '+s.rx+'/'+s.total+'・跳號 '+s.nak+'・重複 '+s.dup+'・緩衝滿 '+s.full+'・最長停頓 '+s.stall+'ms・heap '+s.heap+'・上次重開 '+s.rr}}catch(_){}
+  e.message+=dg;throw e
+ }finally{if(wl){try{wl.release()}catch(e){}}}}
 function draw(d){D=d;fwCheck();fwShow(d);
  $('st').textContent=(BLE?'藍牙・':'')+d.usb+(d.usbOk?' · '+d.rx:'');$('btOff').style.display=BLE&&bt.on?'block':'none';
  const g=$('guide');g.textContent=d.guide;g.className='guide'+(d.gwarn?' w'+d.gwarn:'');
