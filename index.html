@@ -106,12 +106,13 @@ canvas{display:block;width:100%;height:220px;background:#0b0d10}
 <div class="warn">建議來自這次的飛行紀錄，送出前請逐項檢查。</div>
 <section><h2>1. 取得飛行紀錄（黑盒）</h2><div class="note">飛控記憶體的紀錄可直接讀；SD 卡的 .BBL 檔請先存到手機再選檔。</div>
 <div class="note" id="bbst"></div><div class="prog" id="bbpg" style="display:none"><i id="bbpi"></i></div>
-<button onclick="bbFetch()" id="bbBtn">讀取最近一次飛行（飛控記憶體）</button>
+<div id="bbfl"></div>
+<button onclick="bbFetch()" id="bbBtn">讀取飛控記憶體（選擇要分析哪一段）</button>
 <button class="sec" onclick="bbSave()" id="bbSv">存到記憶卡</button>
 <button class="sec" onclick="$('bbf').click()">從手機選擇黑盒檔案</button><input type="file" id="bbf" accept=".bbl,.bfl,.txt,.BBL,.BFL,.TXT" hidden onchange="bbFile(this)">
 <button class="sec" id="tlBack" onclick="tlShow()" style="display:none">回到分析報告</button></section>
 <section id="sdbbs" style="display:none"><h2>記憶卡裡的紀錄</h2><table id="sdbb"></table></section>
-<section id="plsec" style="display:none"><h2>2. 分析建議</h2><div id="pl"></div><button id="plGo" onclick="plApply()">帶入 PID 頁檢查</button></section>
+<section id="plsec" style="display:none"><h2>2. 分析建議</h2><div id="pl"></div><button id="plGo" onclick="plSend()" style="background:#1f9d55">寫入飛控（裝置上長按確認）</button><button class="sec" id="plPid" onclick="plApply()" style="display:none">先帶入 PID 頁微調</button><div class="note" id="plMsg"></div></section>
 </div>
 
 <div class="pg" id="pg-f"><section><h2>濾波</h2><table id="flt"></table></section><section><h2>馬達</h2><table id="mot"></table></section>
@@ -134,7 +135,7 @@ canvas{display:block;width:100%;height:220px;background:#0b0d10}
 <div id="cfbox" style="display:none"><h2>等待裝置確認</h2><div class="note" style="font-size:17px;color:var(--tx)">請在裝置上<b>長按側鍵 2 秒</b>確認<span id="cfw">寫入</span>。按裝置 BOOT 可取消。<br><span id="cleft"></span></div><table id="cft"></table>
 <button class="sec" onclick="cancel()" id="cfc">取消這次寫入</button></div>
 <div id="jbbox" style="display:none"><h2 id="jt">作業進度</h2><div class="steps" id="steps"></div><div id="res" class="note" style="font-size:16px"></div>
-<button class="sec" id="jclose" onclick="closeM()">關閉</button></div>
+<button class="sec" id="jcancel" style="display:none" onclick="call('/bbscan','op=cancel')">取消掃描</button><button class="sec" id="jclose" onclick="closeM()">關閉</button></div>
 </section></div>
 
 <div class="tlw" id="tlw"><iframe id="tlf" title="EWP Tune Lab"></iframe></div>
@@ -384,7 +385,7 @@ function draw(d){D=d;fwCheck();fwShow(d);
  const C=['dm','wn','ok','ng','dm'],M=['□','■','■','■','－'];
  $('steps').innerHTML=d.steps.map(s=>`<div class="${C[s.s]}">${M[s.s]} ${s.t}</div>`).join('');
  $('res').innerHTML=d.res?`<span class="${['','ok','wn','ng'][d.res]}">${d.resMsg}</span>`:(d.cerr?`<span class="wn">${d.cerr}</span>`:'');
- $('jclose').style.display=d.job?'none':'block';
+ $('jclose').style.display=d.job?'none':'block';$('jcancel').style.display=(d.job&&/尋找飛行/.test(d.jobTitle))?'block':'none';
  if(lastCf&&!d.confirm&&d.ckind==1&&!d.job)mOpen=false;lastCf=d.confirm;
  if(d.job||d.confirm)mOpen=true;showM();
  const lp=(s,a,b)=>{const lo=V(a);return(lo!='--'&&lo!='0')?`動態 ${lo}–${V(b)} Hz`:(V(s)=='0'?'關閉':V(s)+' Hz')};
@@ -405,28 +406,44 @@ let tlReady=false,tlPend=null,PL=null;
 function setBb(t,c){$('bbst').innerHTML=t?`<span class="${c||''}">${t}</span>`:''}
 function bbProg(p){const g=$('bbpg');if(p==null){g.style.display='none';return}g.style.display='block';$('bbpi').style.width=Math.round(p*100)+'%'}
 function findMk(buf,lim){for(let i=Math.min(lim,buf.length-MK.length);i>=0;i--){let k=0;while(k<MK.length&&buf[i+k]===MK[k])k++;if(k===MK.length)return i}return -1}
-async function bbFetch(){const b=$('bbBtn');b.disabled=true;bbProg(null);
+let FL=null;   // 掃描結果：{used, fl:[各段開頭位址]}
+// 1) 掃描飛控記憶體，列出每一段飛行紀錄；2) 使用者選要分析哪一段
+async function bbFetch(){const b=$('bbBtn');b.disabled=true;bbProg(null);$('bbfl').innerHTML='';FL=null;
  try{setBb('讀取飛控記憶體資訊…');const s=await J('/bbsum',null,{to:8000});
   if(!s.ok){setBb(s.msg,'wn');return}
   if(!(s.flags&2)){setBb('這台飛控沒有內建黑盒記憶體（可能用 SD 卡記錄）。請用「從手機選擇黑盒檔案」。','wn');return}
   if(!(s.flags&1)){setBb('飛控記憶體還沒準備好（可能正在清除），請稍候再試。','wn');return}
   if(!s.used){setBb('飛控記憶體裡沒有飛行紀錄。請先飛一趟（黑盒要開啟）再來。','wn');return}
-  const CH=16384,MAX=12*1024*1024;let end=s.used,parts=[],tot=0,start=-1,t0=Date.now(),log=null;   // parts：由新到舊的區塊（不再每次整份重新複製）
-  while(end>0&&tot<MAX){const a=Math.max(0,end-CH);
-   const d=await call('/bbr','a='+a+'&n='+(end-a),{bin:true,to:60000});if(!d.length)throw new Error('飛控沒有回傳資料');
-   // 標記可能跨在兩個區塊之間：只把這一塊加上前一塊開頭的 MK.length 位元組一起找
-   const nx=parts.length?parts[0].subarray(0,MK.length-1):new Uint8Array(0);const w=new Uint8Array(d.length+nx.length);w.set(d);w.set(nx,d.length);
-   const idx=findMk(w,d.length-1);parts.unshift(d);tot+=d.length;end=a;
-   const kb=(tot/1024).toFixed(0),sec=Math.max(1,(Date.now()-t0)/1000),sp=(tot/1024/sec).toFixed(1);
-   setBb(`往前尋找最近一次飛行的開頭… 已讀 ${kb} KB（${sec.toFixed(0)} 秒，${sp} KB/s）`);bbProg(Math.min(.95,tot/Math.max(1,s.used)));
-   if(idx>=0){start=idx;break}}
-  const got={length:tot};
-  if(start>=0){const all=new Uint8Array(tot);let o=0;for(const p of parts){all.set(p,o);o+=p.length}log=all.subarray(start);
-   try{const t=await J('/bbsum',null,{to:8000});if(t.ok&&t.req)console.log('bb diag',t.chunk,'B/次',(t.ms/t.req).toFixed(0),'ms/次',t.req,'次')}catch(e){}}
-  if(start<0){setBb(got.length>=MAX?'最近一次紀錄超過 12MB，太大無法在手機分析。請清除記憶體後只飛一趟再試。':'找不到黑盒紀錄的開頭，記憶體內容可能損壞。','ng');return}
+  const r0=await J('/bbscan','op=start',{to:8000});if(!r0.ok){setBb(r0.msg,'wn');return}
+  let st;for(let n=0;;n++){await sleep(1200);st=await J('/bbscan','op=st',{to:20000});
+   setBb(`掃描飛控記憶體，找出每一段飛行… ${st.used?Math.floor(100*st.a/st.used):0}%（已找到 ${st.fl.length} 段）`);bbProg(st.used?st.a/st.used:0);
+   if(st.st!==1)break;if(n>900)throw new Error('掃描太久沒有完成')}
+  if(st.st!==2){setBb(st.msg||'掃描失敗','ng');return}
+  FL={used:st.used,fl:st.fl,more:st.more};showFl()}
+ catch(e){setBb('讀取失敗：'+e.message,'ng')}
+ finally{b.disabled=false;setTimeout(()=>bbProg(null),1500)}}
+function flSize(i){return(i+1<FL.fl.length?FL.fl[i+1]:FL.used)-FL.fl[i]}
+function showFl(){const n=FL.fl.length;
+ if(!n){setBb('找不到黑盒紀錄的開頭，記憶體內容可能損壞，或不是 Betaflight 黑盒格式。','ng');return}
+ let big=0;for(let i=0;i<n;i++)if(flSize(i)>flSize(big))big=i;
+ setBb(n===1?'飛控記憶體裡有 1 段飛行紀錄。':`飛控記憶體裡有 ${n} 段飛行紀錄${FL.more?'（較舊的沒有列出）':''}。檔案越大代表飛得越久，請選要分析的那一段（通常選最長的）：`,'ok');
+ let h='<table><tr><th>第幾段</th><th>大小</th><th></th></tr>';
+ for(let i=n-1;i>=0;i--){const kb=Math.round(flSize(i)/1024),sm=flSize(i)<20000;
+  h+=`<tr><td>第 ${i+1} 段${i===n-1?'<br><small class="dm">最新</small>':''}${i===big&&n>1?'<br><small class="ok">最大</small>':''}</td><td class="num${sm?' dm':''}">${kb} KB${sm?'<br><small>太短</small>':''}</td><td><button class="sec sm" onclick="bbReadFl(${i})">讀取這段</button></td></tr>`}
+ $('bbfl').innerHTML=h+'</table>';
+ if(n===1)bbReadFl(0)}
+async function bbReadFl(i){if(!FL)return;const b=$('bbBtn');b.disabled=true;const a0=FL.fl[i],len=flSize(i),CH=16384,MAX=12*1024*1024;
+ try{if(len>MAX){setBb(`第 ${i+1} 段有 ${(len/1048576).toFixed(1)} MB，超過 12MB，太大無法在手機分析。`,'ng');return}
+  const t0=Date.now(),buf=new Uint8Array(len);let got=0;
+  while(got<len){const n=Math.min(CH,len-got);const d=await call('/bbr','a='+(a0+got)+'&n='+n,{bin:true,to:60000});if(!d.length)throw new Error('飛控沒有回傳資料');
+   buf.set(d.subarray(0,Math.min(d.length,len-got)),got);got+=d.length;
+   const sec=Math.max(1,(Date.now()-t0)/1000),sp=got/1024/sec;
+   setBb(`讀取第 ${i+1} 段… ${Math.round(got/1024)}／${Math.round(len/1024)} KB（${sp.toFixed(1)} KB/s，約剩 ${Math.max(0,Math.round((len-got)/1024/Math.max(sp,.1)))} 秒）`);bbProg(Math.min(1,got/len))}
+  if(!MK.every((c,k)=>buf[k]===c)){setBb('這一段的開頭不是黑盒標記，資料可能不完整。','ng');return}
+  try{const t=await J('/bbsum',null,{to:8000});if(t.ok&&t.req)console.log('bb diag 區塊',t.chunk,'B 飛控回應',(t.ms/t.req).toFixed(0),'ms/次 藍牙間隔',t.ci,'ms')}catch(e){}
   bbProg(1);
-  if(log.length<20000){setBb(`最近一次紀錄只有 ${(log.length/1024).toFixed(0)} KB，太短（可能只是上鎖解鎖）。請實際飛 30 秒以上再分析。`,'wn');return}
-  setBb(`已讀取最近一次飛行（${(log.length/1024).toFixed(0)} KB），開始分析…`,'ok');await tlOpen(log,'FIELD_PRO_最近一次飛行.bbl')}
+  if(len<20000){setBb(`第 ${i+1} 段只有 ${(len/1024).toFixed(0)} KB，太短（可能只是上鎖解鎖）。請選別段或實際飛 30 秒以上再分析。`,'wn');return}
+  setBb(`已讀取第 ${i+1} 段（${(len/1024).toFixed(0)} KB），開始分析…`,'ok');await tlOpen(buf,`FIELD_PRO_第${i+1}段.bbl`)}
  catch(e){setBb('讀取失敗：'+e.message,'ng')}
  finally{b.disabled=false;setTimeout(()=>bbProg(null),1500)}}
 async function bbSave(){if(D&&!D.sd){setBb('未插入記憶卡，無法儲存','ng');return}const r=await post('/bbsave');if(!r.ok){setBb(r.msg,'ng');return}setBb('儲存中…');
@@ -455,7 +472,7 @@ async function tlOpen(buf,name){const m={ewp:1,type:'load',buf:buf.buffer.slice(
 addEventListener('message',ev=>{if(ev.origin!==location.origin)return;const m=ev.data;if(!m||!m.ewp)return;
  if(m.type==='ready'){tlReady=true;if(tlPend){$('tlf').contentWindow.postMessage(tlPend,location.origin);tlPend=null}}
  else if(m.type==='done'){post('/stat','e=a')}
- else if(m.type==='apply'){PL=m.plan;$('tlw').classList.remove('on');showPlan();$$('nav a').forEach(a=>{if(a.dataset.p=='a')a.click()})}
+ else if(m.type==='apply'){PL=m.plan;$('tlw').classList.remove('on');showPlan();$$('nav a').forEach(a=>{if(a.dataset.p=='a')a.click()});$('plsec').scrollIntoView();if(m.direct)plSend()}
  else if(m.type==='close'){$('tlw').classList.remove('on')}});
 function verKey(v){v=String(v||'');let m=v.match(/^(\d+)\.(\d+)/);if(!m)return'';return(+m[1]>=2025)?m[1]+'.'+m[2]:m[1]+'.'+m[2]}
 const LVC={stop:'var(--rd)',hardware:'var(--rd)',suggest:'var(--wn)',info:'#8ab4f8',ok:'var(--ok)'},LVN={stop:'停止',hardware:'硬體',suggest:'建議',info:'資訊',ok:'正常'};
@@ -463,7 +480,7 @@ const LVC={stop:'var(--rd)',hardware:'var(--rd)',suggest:'var(--wn)',info:'#8ab4
 function planCalc(){const r={chg:[],bad:[],mis:[],other:[]};if(!PL||!D)return r;
  if(PL.blocked){r.bad.push(PL.blocked);return r}
  const fk=verKey(D.ver);if(PL.version&&fk&&PL.version!==fk)r.bad.push(`紀錄是 Betaflight ${PL.version}，飛控目前是 ${D.ver}。請用目前的韌體重新飛一趟再分析。`);
- if(!D.cliValid){r.bad.push('請先到「PID」頁按「讀取飛控目前數值」，再回來這裡。');return r}
+ if(!D.cliValid){r.needRead=true;return r}   // 還沒讀過飛控目前數值：按「寫入」時會自動先讀
  const byCli={};for(const n of W())byCli[D.p[n].n]=n;
  for(const c in PL.logPid){const n=byCli[c];if(n&&String(PL.logPid[c])!==String(D.p[n].c))r.mis.push(`${nm(n)}：紀錄 ${PL.logPid[c]}／目前 ${D.p[n].c}`)}
  if(r.mis.length)r.bad.push('這份紀錄飛的時候，PID 跟飛控目前的數值不同（可能之後改過）。建議用目前設定重新飛一趟再分析。');
@@ -480,7 +497,18 @@ function showPlan(){if(!PL)return;$('plsec').style.display='block';const r=planC
  else if(!r.bad.length)h+='<div class="note">這次沒有本機可以寫入的 PID 調整建議。</div>';
  if(r.other.length)h+=`<div class="note">以下建議本機不開放修改，需要時請用 Betaflight 地面站調整：<br>${r.other.map(o=>`${o.param}：${o.from??'--'} → ${o.to}`).join('<br>')}</div>`;
  h+=PL.notes&&PL.notes.length?`<div class="note dm">${PL.notes.join('<br>')}</div>`:'';
- $('pl').innerHTML=h;$('plGo').style.display=(r.chg.length&&!r.bad.length)?'block':'none'}
+ if(r.needRead&&!r.bad.length)h+='<div class="note">按下方「寫入飛控」會先自動讀取飛控目前的數值，再列出要改的項目，最後由你在裝置上長按側鍵 2 秒確認。</div>';
+ $('pl').innerHTML=h;const can=!r.bad.length&&(r.needRead||r.chg.length);$('plGo').style.display=can?'block':'none';$('plPid').style.display=can&&r.chg.length?'block':'none'}
+// 一鍵寫入：必要時先自動讀取飛控目前數值，檢查每項都在安全範圍內，再送出；最後仍須在裝置上長按側鍵 2 秒確認（寫入前本機會自動備份）
+async function plSend(){const msg=t=>{$('plMsg').innerHTML=t?`<span class="wn">${t}</span>`:''};msg('');
+ if(!D.cliValid){msg('正在讀取飛控目前的數值…');const r0=await post('/read');if(!r0.ok){msg(r0.msg);return}built=false;mOpen=true;
+  for(let i=0;i<60;i++){await sleep(1000);if(D.cliValid&&!D.job)break}
+  closeM();if(!D.cliValid){msg('讀取飛控失敗，請確認 USB 連線後再試。');return}}
+ const r=planCalc();showPlan();if(r.bad.length)return;
+ if(!r.chg.length){msg('這次沒有可以寫入的調整。');return}
+ const er=r.chg.map(([n,v])=>chk(n,v)).filter(x=>x);if(er.length){msg('有項目超出安全範圍，請看上方表格紅字。');return}
+ if(!built){build();built=true}for(const[n,v]of r.chg)E[n]=v;syncInputs();buildSl();upd();
+ await send();msg('')}
 function plApply(){const r=planCalc();if(r.bad.length||!r.chg.length){showPlan();return}
  if(!built){build();built=true}for(const[n,v]of r.chg)E[n]=v;syncInputs();buildSl();upd();
  $$('nav a').forEach(a=>{if(a.dataset.p=='t')a.click()});window.scrollTo(0,0);

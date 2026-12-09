@@ -1,8 +1,8 @@
 {
- "build": 15,
- "tag": "TEST 09F",
- "file": "fw/ewp_fp_b15.ewpfw",
- "size": 1371828,
- "app": 2248480,
- "notes": "黑盒讀取提速（藍牙讀飛控記憶體更快）；藍牙更新加固"
+ "build": 16,
+ "tag": "TEST 09G",
+ "file": "fw/ewp_fp_b16.ewpfw",
+ "size": 1380058,
+ "app": 2266912,
+ "notes": "黑盒可選擇飛行段、藍牙讀取減少干擾、Tune Lab 一鍵寫入飛控"
 }
