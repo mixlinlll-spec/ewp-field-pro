@@ -1,8 +1,8 @@
 {
- "build": 14,
- "tag": "TEST 09E",
- "file": "fw/ewp_fp_b14.ewpfw",
- "size": 1371186,
- "app": 2247568,
- "notes": "藍牙更新修正：封包加大、斷線續傳、速度加快；舊版請先用 USB 或 WiFi 更新"
+ "build": 15,
+ "tag": "TEST 09F",
+ "file": "fw/ewp_fp_b15.ewpfw",
+ "size": 1371828,
+ "app": 2248480,
+ "notes": "黑盒讀取提速（藍牙讀飛控記憶體更快）；藍牙更新加固"
 }

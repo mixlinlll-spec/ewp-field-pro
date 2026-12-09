@@ -411,16 +411,20 @@ async function bbFetch(){const b=$('bbBtn');b.disabled=true;bbProg(null);
   if(!(s.flags&2)){setBb('這台飛控沒有內建黑盒記憶體（可能用 SD 卡記錄）。請用「從手機選擇黑盒檔案」。','wn');return}
   if(!(s.flags&1)){setBb('飛控記憶體還沒準備好（可能正在清除），請稍候再試。','wn');return}
   if(!s.used){setBb('飛控記憶體裡沒有飛行紀錄。請先飛一趟（黑盒要開啟）再來。','wn');return}
-  const CH=16384,MAX=12*1024*1024;let end=s.used,got=new Uint8Array(0),start=-1,t0=Date.now();
-  while(end>0&&got.length<MAX){const a=Math.max(0,end-CH);
+  const CH=16384,MAX=12*1024*1024;let end=s.used,parts=[],tot=0,start=-1,t0=Date.now(),log=null;   // parts：由新到舊的區塊（不再每次整份重新複製）
+  while(end>0&&tot<MAX){const a=Math.max(0,end-CH);
    const d=await call('/bbr','a='+a+'&n='+(end-a),{bin:true,to:60000});if(!d.length)throw new Error('飛控沒有回傳資料');
-   const n=new Uint8Array(d.length+got.length);n.set(d);n.set(got,d.length);
-   const idx=findMk(n,d.length-1);got=n;end=a;
-   const kb=(got.length/1024).toFixed(0),sec=((Date.now()-t0)/1000).toFixed(0);
-   setBb(`往前尋找最近一次飛行的開頭… 已讀 ${kb} KB（${sec} 秒）`);bbProg(Math.min(.95,got.length/Math.max(1,s.used)));
+   // 標記可能跨在兩個區塊之間：只把這一塊加上前一塊開頭的 MK.length 位元組一起找
+   const nx=parts.length?parts[0].subarray(0,MK.length-1):new Uint8Array(0);const w=new Uint8Array(d.length+nx.length);w.set(d);w.set(nx,d.length);
+   const idx=findMk(w,d.length-1);parts.unshift(d);tot+=d.length;end=a;
+   const kb=(tot/1024).toFixed(0),sec=Math.max(1,(Date.now()-t0)/1000),sp=(tot/1024/sec).toFixed(1);
+   setBb(`往前尋找最近一次飛行的開頭… 已讀 ${kb} KB（${sec.toFixed(0)} 秒，${sp} KB/s）`);bbProg(Math.min(.95,tot/Math.max(1,s.used)));
    if(idx>=0){start=idx;break}}
+  const got={length:tot};
+  if(start>=0){const all=new Uint8Array(tot);let o=0;for(const p of parts){all.set(p,o);o+=p.length}log=all.subarray(start);
+   try{const t=await J('/bbsum',null,{to:8000});if(t.ok&&t.req)console.log('bb diag',t.chunk,'B/次',(t.ms/t.req).toFixed(0),'ms/次',t.req,'次')}catch(e){}}
   if(start<0){setBb(got.length>=MAX?'最近一次紀錄超過 12MB，太大無法在手機分析。請清除記憶體後只飛一趟再試。':'找不到黑盒紀錄的開頭，記憶體內容可能損壞。','ng');return}
-  const log=got.slice(start);bbProg(1);
+  bbProg(1);
   if(log.length<20000){setBb(`最近一次紀錄只有 ${(log.length/1024).toFixed(0)} KB，太短（可能只是上鎖解鎖）。請實際飛 30 秒以上再分析。`,'wn');return}
   setBb(`已讀取最近一次飛行（${(log.length/1024).toFixed(0)} KB），開始分析…`,'ok');await tlOpen(log,'FIELD_PRO_最近一次飛行.bbl')}
  catch(e){setBb('讀取失敗：'+e.message,'ng')}
