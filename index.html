@@ -52,19 +52,112 @@ canvas{display:block;width:100%;height:220px;background:#0b0d10}
 .prog{margin:0 12px 10px;height:10px;background:#0b0d10;border-radius:5px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--rd);transition:width .2s}
 .tlw{position:fixed;inset:0;z-index:20;background:#0d0e10;display:none}.tlw.on{display:block}.tlw iframe{width:100%;height:100%;border:0}
 .lv{display:inline-block;min-width:44px;padding:0 6px;margin-right:6px;border-radius:4px;font-size:13px;font-weight:700;text-align:center;color:#0d0f12}
+/* 外場版：日光模式預設開啟，夜間模式可在頁首切換。 */
+body{--accent:#a51d24;--soft:#f3eee5;--card:#fffdf7}
+body:not(.night){--bg:#f7f4ec;--pn:#fffdf7;--ln:#bbb2a3;--tx:#181b1d;--dm:#4c5557;--rd:#a51d24;--ok:#1c6542;--wn:#854600;--cP:#2062a9;--cI:#156d42;--cD:#8d4800;--cX:#725500;--cF:#7441a3}
+body.night{--ln:#414850;--dm:#b8c2c8;--accent:#b42429;--soft:#252c34;--card:var(--pn)}
+header{padding-inline:10px;border-bottom:1px solid var(--ln)}
+.top{gap:8px}.top h1{font-style:normal;font-size:13px;gap:8px;white-space:nowrap}.top .lg{height:13px}.top small{text-align:right;font-size:12px}
+#theme{margin:0;width:auto;flex:none;min-height:44px;padding:6px 10px;font-size:13px}
+#pages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;overflow:visible}
+#pages a,#more summary{display:flex;justify-content:center;align-items:center;min-height:48px;padding:4px 0;font-size:12px;white-space:nowrap;text-align:center}
+#pages a.on,#more[open] summary{color:var(--rd);font-weight:700}
+#more{position:relative;margin:0;border:0;background:none}#more summary{cursor:pointer;list-style:none}#more summary::-webkit-details-marker{display:none}
+#more div{position:absolute;top:100%;right:0;min-width:132px;background:var(--pn);border:1px solid var(--ln);border-radius:8px;box-shadow:0 5px 16px #0002}
+#more a{border-bottom:1px solid var(--ln)}
+section,details,.guide{border-radius:12px}.guide{font-size:23px;color:var(--tx);border:1px solid var(--ln);border-left:5px solid var(--ok)}
+.guide.w1{border-left-color:var(--wn)}.guide.w2{border-left-color:var(--rd)}
+h2{color:var(--tx);font-size:17px;font-weight:700}button{min-height:48px;background:var(--accent)}button.sec{background:var(--soft);color:var(--tx);border:1px solid var(--ln)}
+button.sm{min-height:44px}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--cP);outline-offset:2px}
+body:not(.night) :is(.grid input,.info,.bar,.pills a){background:var(--pn);color:var(--tx);border-color:var(--ln)}
+body:not(.night) :is(.ex,.chk){color:var(--tx)}
+body:not(.night) .grid input:focus{border-color:var(--cP)}
+.lab-steps{margin:12px 10px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;list-style:none}
+.lab-steps li{padding:8px 2px;border-bottom:3px solid var(--ln);font-size:13px;text-align:center;color:var(--dm)}
+.lab-steps [aria-current=step]{border-color:var(--rd);color:var(--tx);font-weight:700}
+.flight-primary{margin:4px 10px 8px;padding:12px 4px 2px;border:1px solid var(--ln);border-radius:10px}
+.flight-primary div{display:flex;justify-content:space-between;padding:0 10px;color:var(--tx)}
+.flight-primary small{padding:0 10px}.flight-list summary{cursor:pointer;color:var(--tx)}
+.flight-actions,.flight-primary .flight-actions{display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:0}
+.flight-primary .flight-actions{margin:4px 8px}.flight-primary .flight-actions button{margin:4px 0;width:auto;flex:1}
+.flight-primary .flight-actions [data-bb-read]{font-size:15px;background:var(--accent);color:white}
+[data-bb-cancel][hidden],#plOutcome[hidden],#plOutcomeBackup[hidden],#plOutcomeRead[hidden],#writeResultBackup[hidden]{display:none}
+[data-bb-read][aria-busy="true"]{opacity:1;background:var(--soft);color:var(--tx);border:1px solid var(--ln)}
+.outcome{margin:10px;padding:12px;border:1px solid var(--ln);border-left:4px solid var(--wn);border-radius:8px;color:var(--tx);scroll-margin-top:110px}
+.outcome[data-state="verified"]{border-left-color:var(--ok)}
+.outcome p{margin:4px 0}.outcome button{margin:8px 0 0;width:100%}
+#bbst:empty,#plMsg:empty{display:none}
+#bbLatest[hidden],#bbRecent[hidden],#bkMore[hidden],#rvsource[hidden],#restoreOutcome[hidden],#sdbbState[hidden]{display:none}
+#sdDeleteDialog{width:min(420px,calc(100% - 24px));max-width:none;padding:0;color:var(--tx);background:var(--pn);border:1px solid var(--ln);border-radius:12px}
+#sdDeleteDialog::backdrop{background:rgba(0,0,0,.65)}
+#sdDeleteName,.sd-file{overflow-wrap:anywhere}
+#sdbb .sd-actions{width:1%;white-space:nowrap;text-align:right}
+#sdbb .sd-delete{color:var(--rd)}
+#rvbox h2,#cfbox h2{font-size:21px}
+.grid{grid-template-columns:54px repeat(5,minmax(0,1fr));gap:4px}
+.sl .r input{min-width:0}
+.pg{max-width:720px;margin-inline:auto}
+/* 手機外場版 */
+.top{padding-block:3px}
+.top #st{margin-left:auto;white-space:nowrap;color:var(--dm)}
+.top #st[data-online="true"]{color:var(--ok)}
+.top #st[data-online="true"]::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;background:currentColor;vertical-align:2px}
+.field-overview{margin:14px 12px 10px;padding:20px 17px 0;border:1px solid #343b40;border-radius:15px;background:#171e23;color:#f3f5f2}
+.field-overview .guide{margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#f3f5f2;font-size:25px;line-height:1.25}
+.field-overview .guide.w1{color:#ffd08a}.field-overview .guide.w2{color:#ffada7}
+.field-overview #fieldCraft{margin:7px 0 17px;color:#bec9cb;overflow-wrap:anywhere;font-size:14px}
+.field-facts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #3e494f}
+.field-facts div{padding:10px 0 12px}
+.field-facts div+div{border-left:1px solid #3e494f;padding-left:14px}
+.field-facts span,.field-facts strong{display:block}
+.field-facts span{color:#bfc9cc;font-size:12px}
+.field-facts strong{font-size:16px;font-variant-numeric:tabular-nums}
+.field-next,.lab-entry{margin-inline:12px;border-radius:14px}
+.field-next h2,.lab-entry h2{border:0;padding:16px 14px 2px;font-size:19px}
+.field-next .note,.lab-entry> .note{padding:5px 14px 6px}
+.field-next button,.lab-entry>button{margin-inline:14px;width:calc(100% - 28px)}
+.field-next .secondary-action{margin-top:0;background:none;border:0;font-size:14px;color:var(--tx)}
+.field-disclosure{margin-inline:12px}
+.field-disclosure summary,.lab-other summary{cursor:pointer;color:var(--tx);min-height:48px}
+.field-disclosure table+table{border-top:2px solid var(--ln)}
+.lab-steps li{border-bottom-width:2px}
+.lab-entry>.flight-slot:empty{display:none}
+.lab-entry>.flight-slot{padding-top:6px}
+.flight-primary{padding:13px 4px 3px;margin:5px 14px 8px;background:var(--bg);border-radius:12px}
+.flight-primary strong{font-size:18px}
+.flight-primary .flight-actions [data-bb-read]{background:var(--accent);border-color:transparent;color:white}
+.flight-primary .flight-actions [data-bb-read][aria-busy="true"]{background:var(--soft);border-color:var(--ln);color:var(--tx)}
+[data-bb-read][aria-busy="true"],[data-bb-read][aria-busy="true"]:disabled{background:#e8890c!important;border-color:#e8890c!important;color:#111!important;opacity:1!important;font-weight:700;animation:bbpulse 1.1s ease-in-out infinite}
+@keyframes bbpulse{50%{filter:brightness(1.25)}}
+.flight-list{margin-inline:14px}
+.lab-other{margin:10px 14px 14px}
+.lab-entry #bbst:not(:empty){margin:8px 14px 0;padding:10px 12px;background:var(--bg);border:1px solid var(--ln);border-left:3px solid var(--ln);border-radius:8px}
+.lab-entry #bbst[data-tone="ok"]{border-left-color:var(--ok)}
+.lab-entry #bbst[data-tone="wn"]{border-left-color:var(--wn)}
+.lab-entry #bbst[data-tone="ng"]{border-left-color:var(--rd)}
+.lab-entry .prog{margin:8px 14px}
+.outcome{padding:14px;border-radius:12px;background:var(--bg)}
+.outcome[data-state="verified"]{border-left-color:var(--ok)}
+.outcome strong{font-size:18px;line-height:1.35}
+.outcome p{margin:6px 0;color:var(--dm);overflow-wrap:anywhere}
+.outcome button{width:100%;margin:12px 0 0}
+.backup-current{background:var(--bg)}
 </style></head><body>
-<header><div class="top"><h1><svg class="lg" viewBox="0 0 600 103" role="img" aria-label="EWP"><path fill="#FF0204" d="M211.5 1.2L210.5 0.5L199.2 0.2L66.5 0.8L64.2 3.0L59.5 11.0L56.5 14.8L49.8 25.5L48.2 27.0L47.5 28.8L40.2 39.0L33.5 50.0L32.2 51.0L31.8 52.5L26.5 59.8L25.5 62.0L24.5 62.8L23.5 65.0L20.2 69.2L19.8 70.8L16.5 75.0L16.0 76.5L12.5 81.0L12.0 82.5L10.5 84.2L7.5 89.8L0.2 100.0L0.0 101.5L1.5 102.2L163.0 102.0L180.2 80.2L181.2 79.5L182.2 77.8L181.8 76.8L69.5 76.8L67.5 76.5L66.8 75.2L72.2 66.0L74.5 64.2L157.2 64.2L158.2 63.8L179.2 39.8L179.0 39.0L91.0 38.8L90.0 37.5L91.5 35.8L96.2 27.2L97.5 26.5L192.0 26.2L193.2 25.8L195.2 23.5L198.2 19.0L199.5 18.0L204.2 11.2L207.2 8.0ZM213.5 101.2L213.8 101.8L215.5 102.2L256.2 102.2L257.5 101.8L263.2 95.5L264.5 93.5L270.2 87.8L273.5 83.5L287.2 68.8L288.0 67.2L291.2 64.2L296.2 58.2L298.8 55.8L299.8 55.5L300.5 56.2L301.5 61.8L302.5 80.8L303.5 85.0L304.5 101.8L308.0 102.2L348.8 102.0L351.2 99.8L358.0 91.2L361.5 87.8L373.8 73.2L375.5 71.8L382.5 63.0L388.0 57.2L399.8 43.2L401.5 41.8L401.8 41.0L403.5 39.5L414.2 27.0L415.8 26.2L551.2 26.2L552.0 27.0L552.0 28.2L547.8 35.5L544.0 38.2L541.0 38.8L454.0 38.5L421.8 39.0L420.5 40.0L419.5 42.2L410.5 55.8L409.5 58.0L408.2 59.0L405.5 64.0L404.5 64.8L404.0 66.5L400.2 71.0L397.8 75.8L394.5 79.8L393.5 81.8L392.5 82.5L390.2 86.8L385.2 94.2L384.5 94.8L380.5 101.5L381.2 102.0L427.2 102.0L429.5 99.8L431.8 96.5L432.2 95.0L435.2 91.5L438.2 86.2L439.2 85.5L440.5 83.0L443.2 79.8L443.5 78.8L445.2 76.8L452.2 66.2L454.5 64.2L559.2 64.2L562.2 63.8L564.0 62.8L568.0 61.8L574.0 58.0L577.2 54.8L581.2 49.2L582.2 47.0L583.5 45.8L589.8 35.2L591.2 33.8L592.2 31.2L597.2 23.8L599.0 18.2L599.2 15.0L597.5 9.0L594.0 4.8L588.0 1.0L583.2 0.0L387.2 0.2L386.0 1.0L382.2 5.0L377.5 11.5L368.5 22.2L367.8 23.8L364.5 27.0L360.0 33.5L356.5 37.0L351.5 44.0L348.5 47.0L344.8 51.8L343.0 52.5L342.2 51.2L342.5 1.0L340.2 0.2L302.5 0.2L300.8 0.5L298.5 2.2L289.5 13.8L286.2 17.2L281.5 23.8L276.5 29.2L271.5 36.2L268.5 39.0L263.5 46.0L260.5 49.0L260.0 50.2L258.0 51.5L257.2 50.8L258.2 25.2L259.2 20.2L260.0 3.8L259.8 1.2L259.0 0.5L254.5 0.2L215.5 0.2L214.0 1.5L214.2 14.0L213.8 36.2Z"/></svg><span>FIELD PRO</span></h1><small id="st">連線中…</small></div>
-<nav><a href="#" data-p="s" class="on">狀態</a><a href="#" data-p="t">PID</a><a href="#" data-p="r">搖桿手感</a><a href="#" data-p="a">黑盒分析</a><a href="#" data-p="f">濾波／馬達</a><a href="#" data-p="b">備份</a><a href="#" data-p="c">核對</a></nav></header>
+<header><div class="top"><h1><svg class="lg" viewBox="0 0 600 103" role="img" aria-label="EWP"><path fill="#FF0204" d="M211.5 1.2L210.5 0.5L199.2 0.2L66.5 0.8L64.2 3.0L59.5 11.0L56.5 14.8L49.8 25.5L48.2 27.0L47.5 28.8L40.2 39.0L33.5 50.0L32.2 51.0L31.8 52.5L26.5 59.8L25.5 62.0L24.5 62.8L23.5 65.0L20.2 69.2L19.8 70.8L16.5 75.0L16.0 76.5L12.5 81.0L12.0 82.5L10.5 84.2L7.5 89.8L0.2 100.0L0.0 101.5L1.5 102.2L163.0 102.0L180.2 80.2L181.2 79.5L182.2 77.8L181.8 76.8L69.5 76.8L67.5 76.5L66.8 75.2L72.2 66.0L74.5 64.2L157.2 64.2L158.2 63.8L179.2 39.8L179.0 39.0L91.0 38.8L90.0 37.5L91.5 35.8L96.2 27.2L97.5 26.5L192.0 26.2L193.2 25.8L195.2 23.5L198.2 19.0L199.5 18.0L204.2 11.2L207.2 8.0ZM213.5 101.2L213.8 101.8L215.5 102.2L256.2 102.2L257.5 101.8L263.2 95.5L264.5 93.5L270.2 87.8L273.5 83.5L287.2 68.8L288.0 67.2L291.2 64.2L296.2 58.2L298.8 55.8L299.8 55.5L300.5 56.2L301.5 61.8L302.5 80.8L303.5 85.0L304.5 101.8L308.0 102.2L348.8 102.0L351.2 99.8L358.0 91.2L361.5 87.8L373.8 73.2L375.5 71.8L382.5 63.0L388.0 57.2L399.8 43.2L401.5 41.8L401.8 41.0L403.5 39.5L414.2 27.0L415.8 26.2L551.2 26.2L552.0 27.0L552.0 28.2L547.8 35.5L544.0 38.2L541.0 38.8L454.0 38.5L421.8 39.0L420.5 40.0L419.5 42.2L410.5 55.8L409.5 58.0L408.2 59.0L405.5 64.0L404.5 64.8L404.0 66.5L400.2 71.0L397.8 75.8L394.5 79.8L393.5 81.8L392.5 82.5L390.2 86.8L385.2 94.2L384.5 94.8L380.5 101.5L381.2 102.0L427.2 102.0L429.5 99.8L431.8 96.5L432.2 95.0L435.2 91.5L438.2 86.2L439.2 85.5L440.5 83.0L443.2 79.8L443.5 78.8L445.2 76.8L452.2 66.2L454.5 64.2L559.2 64.2L562.2 63.8L564.0 62.8L568.0 61.8L574.0 58.0L577.2 54.8L581.2 49.2L582.2 47.0L583.5 45.8L589.8 35.2L591.2 33.8L592.2 31.2L597.2 23.8L599.0 18.2L599.2 15.0L597.5 9.0L594.0 4.8L588.0 1.0L583.2 0.0L387.2 0.2L386.0 1.0L382.2 5.0L377.5 11.5L368.5 22.2L367.8 23.8L364.5 27.0L360.0 33.5L356.5 37.0L351.5 44.0L348.5 47.0L344.8 51.8L343.0 52.5L342.2 51.2L342.5 1.0L340.2 0.2L302.5 0.2L300.8 0.5L298.5 2.2L289.5 13.8L286.2 17.2L281.5 23.8L276.5 29.2L271.5 36.2L268.5 39.0L263.5 46.0L260.5 49.0L260.0 50.2L258.0 51.5L257.2 50.8L258.2 25.2L259.2 20.2L260.0 3.8L259.8 1.2L259.0 0.5L254.5 0.2L215.5 0.2L214.0 1.5L214.2 14.0L213.8 36.2Z"/></svg><span>FIELD PRO</span></h1><button type="button" class="sec" id="theme" aria-pressed="false" aria-label="切換夜間模式">夜間</button><small id="st">連線中…</small></div>
+<nav id="pages" aria-label="主要頁面"><a href="#" data-p="s" class="on" aria-current="page">狀態</a><a href="#" data-p="a">黑盒分析</a><a href="#" data-p="t">PID</a><a href="#" data-p="r">搖桿手感</a><details id="more"><summary>更多</summary><div><a href="#" data-p="f">濾波／馬達</a><a href="#" data-p="b">備份</a><a href="#" data-p="c">核對</a></div></details></nav></header>
 
 <div class="pg on" id="pg-s">
-<div class="guide" id="guide">--</div>
+<div class="field-overview"><p class="guide" id="guide" role="status">等待模組連線</p><p id="fieldCraft">飛控狀態確認中</p>
+<div class="field-facts"><div><span>模組電量</span><strong id="fieldBattery">—</strong></div><div><span>飛控 USB</span><strong id="fieldUsb">—</strong></div></div></div>
+<section class="field-next"><h2>黑盒分析</h2><div class="note">選一段飛行紀錄，查看調參建議。</div>
+<button id="startLab" onclick="openPage('a')">選擇飛行紀錄</button>
+<button class="sec secondary-action" onclick="openPage('t')">手動調整 PID</button></section>
 <section id="upd" style="display:none"><h2>韌體更新</h2><div class="note" id="updn" style="font-size:16px;color:var(--tx)"></div><div class="prog" id="updp" style="display:none"><i id="updb"></i></div>
 <button id="updGo" onclick="fwUpdate()" style="display:none">更新韌體</button>
 </section>
 <details id="dlFw" style="display:none"><summary>沒有藍牙／藍牙更新太慢？改用 WiFi 更新</summary><div class="note" style="font-size:15px;color:var(--tx)">1. 在有網路的地方下載更新檔：<a id="dlA" href="#" download style="color:var(--ok)">下載更新檔</a><br>2. 手機連 WiFi「EWP-FIELD-PRO」（密碼 ewpfpv1234）。<br>3. 瀏覽器開 192.168.4.1，到「狀態」頁最上面的「用更新檔更新韌體」選這個檔案。<br>WiFi 傳輸約 1 分鐘，比藍牙快很多。更新中請保持裝置充電。</div></details>
-<section><h2>本機</h2><table id="dev"></table></section>
+<details class="field-disclosure"><summary>模組與飛控詳細資料</summary><table id="dev" aria-label="模組詳細資料"></table><table id="fc" aria-label="飛控詳細資料"></table></details>
 <details id="updFile" style="display:none"><summary id="updFileTitle">用更新檔更新韌體</summary><div class="note" id="updFileGuide">先將 .ewpfw 更新檔存到手機，再選擇檔案。</div><input type="file" id="updIn" accept=".ewpfw" aria-label="選擇韌體更新檔" style="margin:0 12px 10px;color:var(--tx)"><button class="sec" onclick="fwPick()" id="updFileGo">用這個檔案更新</button><div class="note wn" id="updFileError" role="status" hidden></div></details>
-<section><h2>飛控</h2><table id="fc"></table></section>
 <section id="brs"><h2>官方 Betaflight App 模式</h2><div class="note" style="font-size:15px;color:var(--tx)" id="brn">本機當轉接器，由官方 App 接管飛控。<b class="wn">FIELD PRO 的寫入限制與自動備份不適用，務必拆槳。</b></div>
 <details><summary>怎麼連線</summary><div class="note" style="color:var(--tx)"><b>手機：</b>官方 Betaflight App（Android）→「藍牙」→ 選 EWP-FIELD-PRO。裝置會問要不要切換。<br><b>電腦：</b>連本機 WiFi，Betaflight App 連 192.168.4.1：5761。</div></details>
 <div class="note" id="brst"></div>
@@ -103,22 +196,37 @@ canvas{display:block;width:100%;height:220px;background:#0b0d10}
 </section></div></div>
 
 <div class="pg" id="pg-a">
-<div class="warn">建議來自這次的飛行紀錄，送出前請逐項檢查。</div>
-<section><h2>1. 取得飛行紀錄（黑盒）</h2><div class="note">飛控記憶體的紀錄可直接讀；SD 卡的 .BBL 檔請先存到手機再選檔。</div>
-<div class="note" id="bbst"></div><div class="prog" id="bbpg" style="display:none"><i id="bbpi"></i></div>
-<div id="bbfl"></div>
-<button onclick="bbFetch()" id="bbBtn">讀取飛控記憶體（選擇要分析哪一段）</button>
+<ol class="lab-steps" aria-label="黑盒分析步驟"><li aria-current="step">取得紀錄</li><li>查看分析</li><li>確認寫入</li></ol>
+<section class="lab-entry"><h2 id="bbHeading">選擇飛行紀錄</h2>
+<div class="note" id="bbst" role="status"></div><div class="prog" id="bbpg" style="display:none"><i id="bbpi"></i></div>
+<div id="bbfl" class="flight-slot"></div>
+<details id="bbScanDet" open><summary>找飛行紀錄的方式</summary>
+<button onclick="bbFetch(true)" id="bbLatest" hidden>分析最新可用紀錄</button>
+<button class="sec" onclick="bbFetch(false,true)" id="bbRecent" hidden>選擇最近的飛行紀錄</button>
+<button onclick="bbFetch()" id="bbBtn">完整掃描飛控（較久）</button>
+</details>
+<details class="lab-other"><summary>匯入與儲存紀錄</summary>
 <button class="sec" onclick="bbSave()" id="bbSv">存到記憶卡</button>
-<button class="sec" onclick="$('bbf').click()">從手機選擇黑盒檔案</button><input type="file" id="bbf" accept=".bbl,.bfl,.txt,.BBL,.BFL,.TXT" hidden onchange="bbFile(this)">
-<button class="sec" id="tlBack" onclick="tlShow()" style="display:none">回到分析報告</button></section>
-<section id="sdbbs" style="display:none"><h2>記憶卡裡的紀錄</h2><table id="sdbb"></table></section>
-<section id="plsec" style="display:none"><h2>2. 分析建議</h2><div id="pl"></div><button id="plGo" onclick="plSend()" style="background:#1f9d55">寫入飛控（裝置上長按確認）</button><button class="sec" id="plPid" onclick="plApply()" style="display:none">先帶入 PID 頁微調</button><div class="note" id="plMsg"></div></section>
+<button class="sec" id="bbImport" onclick="$('bbf').click()">從手機選擇黑盒檔案</button><input type="file" id="bbf" accept=".bbl,.bfl,.txt,.BBL,.BFL,.TXT" hidden onchange="bbFile(this)">
+</details>
+<button class="sec" id="tlBack" onclick="bbOpenReport()" style="display:none">回到分析報告</button></section>
+<section id="sdbbs" style="display:none"><h2>TF 卡裡的飛行紀錄</h2><div class="note" id="sdbbState" role="status" hidden></div><table id="sdbb"></table></section>
+<dialog id="sdDeleteDialog" aria-labelledby="sdDeleteTitle">
+<form method="dialog">
+<h2 id="sdDeleteTitle">永久刪除這份 TF 卡紀錄？</h2>
+<p id="sdDeleteName" class="note"></p>
+<p class="note">刪除後無法復原。若要保留這份紀錄，請先下載。</p>
+<button class="sec" value="cancel" autofocus>取消</button>
+<button value="delete">永久刪除</button>
+</form>
+</dialog>
+<section id="plsec" style="display:none"><h2>調參建議</h2><div class="outcome" id="plOutcome" role="status" hidden><strong id="plOutcomeTitle"></strong><p id="plOutcomeDetail"></p><p id="plOutcomeNext"></p><button class="sec" id="plOutcomeBackup" onclick="viewWriteBackup(labWriteOutcome())">查看本次備份</button><button class="sec" id="plOutcomeRead" onclick="openPage('t');doRead()">重新讀取飛控設定</button></div><div id="pl"></div><button id="plGo" onclick="plSend()">檢查變更並寫入</button><button class="sec" id="plPid" onclick="plApply()" style="display:none">先帶入 PID 頁微調</button><div class="note" id="plMsg" role="status"></div></section>
 </div>
 
 <div class="pg" id="pg-f"><section><h2>濾波</h2><table id="flt"></table></section><section><h2>馬達</h2><table id="mot"></table></section>
 <div class="note">本版濾波與馬達設定只顯示，不開放修改。</div></div>
 
-<div class="pg" id="pg-b"><section><h2>還原到某一天</h2><div class="note" id="sdbst"></div><table id="sdbk"></table></section>
+<div class="pg" id="pg-b"><section><h2>還原飛控備份</h2><div class="note" id="sdbst"></div><div class="note" id="restoreOutcome" role="status" hidden></div><table id="sdbk"></table><button type="button" class="sec sm" id="bkMore" hidden>載入較舊的備份</button></section>
 <section><h2>完整備份檔（diff all）</h2><div class="note" id="bkst"></div><table id="bk"></table>
 <div class="note">每次寫入前自動備份，保留最近 10 份。也可以貼到 Betaflight App 的 CLI 執行。</div></section>
 <button class="sec" onclick="loadBk()">重新整理清單</button></div>
@@ -128,13 +236,15 @@ canvas{display:block;width:100%;height:220px;background:#0b0d10}
 <div class="bar" id="bar"><span id="barT"></span><button class="sec" onclick="resetForm()">復原</button><button onclick="review()">檢查並送出</button></div>
 
 <div class="modal" id="mdl"><section>
-<div id="rvbox"><h2>即將寫入</h2><table id="rvt"></table><div class="note ng" id="rverr"></div>
-<label class="chk"><input type="checkbox" id="safe" onchange="upd()"><span>我確認已<b>拆下螺旋槳</b>、<b>沒有接動力電池</b>，飛控放在桌上。</span></label>
+<div id="rvbox"><h2 id="rvtitle">即將寫入</h2><p class="note" id="rvsource" hidden></p><table id="rvt"></table><div class="note ng" id="rverr"></div>
+<label class="chk"><input type="checkbox" id="safe" onchange="updateWriteReview()"><span>我確認已<b>拆下螺旋槳</b>、<b>沒有接動力電池</b>，飛控放在桌上。</span></label>
 <div class="note">送出後裝置會先完整備份，寫入後逐項讀回比對；任何一項不一致就改回原值、不存檔。</div>
-<button id="sb" onclick="send()" disabled>送出，到裝置上確認</button><button class="sec" onclick="closeM()">返回修改</button></div>
+<div class="note" id="writeBackupTarget"></div>
+<button id="sb" onclick="send()" disabled>送出，到裝置上確認</button><button class="sec" id="rvback" onclick="closeM()">返回修改</button></div>
 <div id="cfbox" style="display:none"><h2>等待裝置確認</h2><div class="note" style="font-size:17px;color:var(--tx)">請在裝置上<b>長按側鍵 2 秒</b>確認<span id="cfw">寫入</span>。按裝置 BOOT 可取消。<br><span id="cleft"></span></div><table id="cft"></table>
 <button class="sec" onclick="cancel()" id="cfc">取消這次寫入</button></div>
 <div id="jbbox" style="display:none"><h2 id="jt">作業進度</h2><div class="steps" id="steps"></div><div id="res" class="note" style="font-size:16px"></div>
+<button class="sec" id="writeResultBackup" onclick="viewWriteBackup(writeAttempt?.outcome)" hidden>查看本次備份</button>
 <button class="sec" id="jcancel" style="display:none" onclick="call('/bbscan','op=cancel')">取消掃描</button><button class="sec" id="jclose" onclick="closeM()">關閉</button></div>
 </section></div>
 
@@ -146,8 +256,30 @@ canvas{display:block;width:100%;height:220px;background:#0b0d10}
 
 <script>
 const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s);let D=null,built=false,lastJob=0,lastValid=false,AXS='roll',mOpen=false,seenRes='';
-$$('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();$$('nav a').forEach(x=>x.classList.toggle('on',x==a));$$('.pg').forEach(p=>p.classList.toggle('on',p.id=='pg-'+a.dataset.p));if(a.dataset.p=='b')loadBk();if(a.dataset.p=='a')loadSdBb();if(a.dataset.p=='r')drawCurve()});
-const BLE=location.protocol==='https:',POSTS=['/read','/write','/cancel','/bridge','/battery','/rebase','/stat','/bbsave'];
+function openPage(page){
+ for(const link of $$('nav a')){
+  const active=link.dataset.p===page;
+  link.classList.toggle('on',active);
+  if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ }
+ $('more').open=false;
+ $$('.pg').forEach(p=>p.classList.toggle('on',p.id==='pg-'+page));
+ if(page==='b')loadBk();if(page==='a')loadSdBb();if(page==='r')drawCurve();
+ window.scrollTo(0,0);
+}
+$$('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();openPage(a.dataset.p)});
+const theme=$('theme');
+function setTheme(night){
+ document.body.classList.toggle('night',night);
+ theme.textContent=night?'日光':'夜間';
+ theme.setAttribute('aria-pressed',String(night));
+}
+try{setTheme(localStorage.getItem('ewp-field-theme')==='night')}catch(e){setTheme(false)}
+theme.onclick=()=>{
+ const night=!document.body.classList.contains('night');setTheme(night);
+ try{localStorage.setItem('ewp-field-theme',night?'night':'day')}catch(e){}
+};
+const BLE=location.protocol==='https:',POSTS=['/read','/write','/restore','/cancel','/bridge','/battery','/rebase','/stat','/bbsave','/sdbbdelete'];
 const BD='e7a10004-5f2c-4b8e-9d3a-7c1e0f9a2b40',BA='e7a10005-5f2c-4b8e-9d3a-7c1e0f9a2b40',BS='e7a10001-5f2c-4b8e-9d3a-7c1e0f9a2b40',BQ='e7a10002-5f2c-4b8e-9d3a-7c1e0f9a2b40',BR='e7a10003-5f2c-4b8e-9d3a-7c1e0f9a2b40';
 const te=new TextEncoder(),td=new TextDecoder();
 let bt={dev:null,rq:null,on:false,q:Promise.resolve(),buf:new Uint8Array(0),pend:null,id:0,drop:false,busy:false,retry:false};
@@ -155,12 +287,17 @@ function btData(ev){const v=ev.target.value,a=new Uint8Array(v.buffer,v.byteOffs
  for(;;){const nl=bt.buf.indexOf(10);if(nl<0)return;const h=td.decode(bt.buf.subarray(0,nl)).split(' ');if(h[0][0]!=='#'||h.length<3){bt.buf=bt.buf.slice(nl+1);continue}
   const len=+h[2];if(bt.buf.length<nl+1+len){if(bt.pend&&bt.pend.prog)bt.pend.prog((bt.buf.length-nl-1)/len);return}
   const body=bt.buf.slice(nl+1,nl+1+len);bt.buf=bt.buf.slice(nl+1+len);const p=bt.pend;if(p&&'#'+p.id===h[0]){bt.pend=null;clearTimeout(p.t);p.res({code:+h[1],body})}}}
-function btCall(path,params,to,prog){const run=()=>new Promise((res,rej)=>{if(!bt.on)return rej(new Error('藍牙未連線'));const id=++bt.id;bt.buf=new Uint8Array(0);
-  const t=setTimeout(()=>{bt.pend=null;rej(new Error('藍牙沒有回應'))},to||8000);bt.pend={id,res,rej,t,prog};const m=te.encode(id+' '+path+(params?'?'+params:'')+'\n');
+function btCall(path,params,to,prog,drain){const run=()=>new Promise((res,rej)=>{if(!bt.on)return rej(new Error('藍牙未連線'));const id=++bt.id;bt.buf=new Uint8Array(0);
+  const t=setTimeout(()=>{
+   bt.pend=null;
+   // 未收到完整黑盒區塊時重連，避免殘留資料混入下一次回應。
+   if(drain&&bt.dev?.gatt.connected){bt.on=false;bt.dev.gatt.disconnect()}
+   rej(new Error('藍牙沒有回應'));
+  },to||8000);bt.pend={id,res,rej,t,prog};const m=te.encode(id+' '+path+(params?'?'+params:'')+'\n');
   (async()=>{try{for(let o=0;o<m.length;o+=20)await bt.rq.writeValueWithResponse(m.slice(o,o+20))}catch(e){clearTimeout(t);bt.pend=null;rej(e)}})()});
  const p=bt.q.then(run,run);bt.q=p.catch(()=>{});return p}
 async function call(path,params,o={}){
- if(BLE){const r=await btCall(path,params,o.to,o.prog);if(o.bin){if(r.code!==200)throw new Error(td.decode(r.body)||'讀取失敗');return r.body}return td.decode(r.body)}
+ if(BLE){const r=await btCall(path,params,o.to,o.prog,o.drain);if(o.bin){if(r.code!==200)throw new Error(td.decode(r.body)||'讀取失敗');return r.body}return td.decode(r.body)}
  const ps=POSTS.includes(path),r=await fetch(ps?path:path+(params?'?'+params:''),ps?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params||''}:{cache:'no-store'});
  if(o.bin){if(!r.ok)throw new Error(await r.text());return new Uint8Array(await r.arrayBuffer())}return r.text()}
 async function J(path,params,o){return JSON.parse(await call(path,params,o))}
@@ -171,7 +308,8 @@ async function btConnect(){const m=$('btmsg');bt.drop=false;
   rs.addEventListener('characteristicvaluechanged',btData);await rs.startNotifications();bt.on=true;bt.retry=false;$('btov').classList.remove('on');m.textContent='';tick()}
  catch(e){if(bt.retry&&!bt.drop&&!bt.on)setTimeout(btConnect,2000);   // 中斷後自動重連：這次失敗就 2 秒後再試，直到連上或使用者主動中斷
   m.innerHTML='<span class="wn">'+(e.name==='NotFoundError'?'沒有選到裝置。請再按一次，選 EWP-FIELD-PRO。':'連線失敗：'+e.message+'。請確認本機已開機；官方 App 正連著本機時請先中斷。')+'</span>'}}
-function btLost(){bt.on=false;const p=bt.pend;if(p){clearTimeout(p.t);bt.pend=null;p.rej(new Error('藍牙中斷'))}$('st').textContent='藍牙已中斷';
+function showConnection(label,online){const st=$('st');st.textContent=label;st.dataset.online=String(online)}
+function btLost(){bt.on=false;if(writeReview)closeM();noteWriteConnectionLoss();const p=bt.pend;if(p){clearTimeout(p.t);bt.pend=null;p.rej(new Error('藍牙中斷'))}showConnection('藍牙已中斷',false);
  if(bt.drop){$('btov').classList.add('on');$('btmsg').textContent='已中斷藍牙。官方 App 用完後，按上面按鈕重新連線。';return}
  $('btov').classList.add('on');$('btmsg').textContent='藍牙中斷，正在重新連線…';bt.retry=true;setTimeout(()=>{if(!bt.on&&!bt.drop)btConnect()},1500)}
 function btDrop(){bt.drop=true;if(bt.dev&&bt.dev.gatt.connected)bt.dev.gatt.disconnect()}
@@ -244,30 +382,214 @@ function changes(){return W().filter(n=>E[n]!==undefined&&E[n]!==D.p[n].c).map(n
 function upd(){if(!built)return;let bad=0;
  let el=[];for(const n of W()){const e=$('i-'+n),c=E[n]!==D.p[n].c,m=c?chk(n,E[n]):'';if(m){bad++;el.push(nm(n)+'：'+m)}if(e){e.classList.toggle('chg',c&&!m);e.classList.toggle('bad',!!m)}}
  $('errs').innerHTML=el.join('<br>');const c=changes();$('bar').classList.toggle('on',c.length>0&&!D.job&&!D.confirm);$('barT').innerHTML=`已修改 ${c.length} 項`+(bad?`・<span class="ng">${bad} 項有問題</span>`:'');
- $('sb').disabled=!$('safe').checked||bad>0||!c.length||D.job||D.confirm;syncInputs()}
-function review(){const c=changes();let h='<tr><th>項目</th><th>目前</th><th>改成</th></tr>',errs=[];
- for(const[n,s]of c){const b=+D.p[n].c,v=+s,pc=b?Math.round((v-b)*100/b):0,e=chk(n,s);if(e)errs.push(nm(n)+'：'+e);
-  h+=`<tr><td>${nm(n)}<br><small>${D.p[n].n}</small></td><td class="num">${b}</td><td class="num ${e?'ng':'wn'}" style="font-size:18px;font-weight:700">${s}<br><small>${pc>0?'+':''}${pc}%</small></td></tr>`}
- $('rvt').innerHTML=h;$('rverr').innerHTML=errs.join('<br>');$('safe').checked=false;mOpen=true;showM();upd()}
-function showM(){const d=D;const cf=d.confirm,jb=d.job||(d.steps.length&&seenRes!=d.resMsg+d.jobTitle&&mOpen);
+ syncInputs()}
+let writeReview=null,writeSending=false,labPreparing=false,writeAttempt=null,backupTarget='',labLogRevision=0;
+const labOutcomes=new Map();
+function labPlanKey(plan){
+ const terms=values=>Object.entries(values||{}).sort(([a],[b])=>a.localeCompare(b));
+ return JSON.stringify([labLogRevision,plan.craft,plan.version,terms(plan.direct),terms(plan.ratio),terms(plan.logPid)]);
+}
+function labWriteOutcome(){return PL?labOutcomes.get(labPlanKey(PL)):null}
+function writeTerminal(outcome){return ['verified','not_written','unknown'].includes(outcome?.state)}
+function writeOutcomeCopy(outcome,fromLab=false,restore=false){
+ const backup=outcome.backup?'模組備份：'+outcome.backup+'。':'';
+ const tf=outcome.tf==='saved'?('TF 卡備份：'+(outcome.tfName||'已儲存')+'。'):outcome.tf==='failed'?'TF 卡備份失敗，請確認記憶卡。':outcome.backup?'未另存 TF 卡。':'';
+ const detail=[outcome.msg,backup,tf].filter(Boolean).join(' ');
+ if(outcome.state==='verified'&&restore)return ['還原成功，已讀回確認',detail,'可在備份清單查看還原前的設定。'];
+ if(outcome.state==='verified')return ['寫入成功，已讀回確認',detail,fromLab?'這份建議已套用。首飛先低空，飛完再錄一次黑盒確認效果。需要還原時，可查看本次備份。':'需要還原時，可查看本次備份。'];
+ if(outcome.state==='not_written')return ['未寫入',detail,'確認提示後，再檢查並送出。'];
+ if(outcome.state==='unknown')return ['寫入結果待確認',detail,'請先重新讀取飛控設定並核對數值。'];
+ if(outcome.state==='running')return ['正在寫入並核對',detail,'請保持飛控和模組連線，等候讀回結果。'];
+ if(outcome.state==='pending')return ['等待裝置確認',detail,'接著在模組上長按側鍵 2 秒。'];
+ return ['正在送出變更',detail,'等候模組回應。'];
+}
+function setWriteOutcome(attempt,outcome){
+ attempt.outcome={...outcome,items:attempt.items};
+ if(attempt.labKey)labOutcomes.set(attempt.labKey,attempt.outcome);
+ if(attempt.restore){
+  const panel=$('restoreOutcome');
+  const [title,detail]=writeOutcomeCopy(attempt.outcome,false,true);
+  panel.hidden=false;
+  panel.classList.toggle('ok',attempt.outcome.state==='verified');
+  panel.textContent=[attempt.outcome.state==='verified'?title:'還原備份・'+title,detail].filter(Boolean).join('。');
+ }
+}
+function observeWriteProgress(d){
+ const attempt=writeAttempt,result=d.writeResult;
+ if(!attempt?.tracked)return;
+ if(result?.id===attempt.id){
+  attempt.seen=true;
+  setWriteOutcome(attempt,result);
+ }else if(attempt.sent&&!writeTerminal(attempt.outcome)&&!d.confirm&&!d.job&&(attempt.seen||Date.now()-attempt.sent>90000)){
+  setWriteOutcome(attempt,{state:'unknown',msg:'模組未回報這次寫入結果。',backup:attempt.outcome.backup,tf:attempt.outcome.tf,tfName:attempt.outcome.tfName});
+ }
+}
+function noteWriteConnectionLoss(){
+ const attempt=writeAttempt;
+ if(!attempt||writeTerminal(attempt.outcome))return;
+ setWriteOutcome(attempt,{...attempt.outcome,state:'unknown',msg:'連線中斷，暫時無法確認結果。'});
+ if(D){showM();if(PL)showPlan()}
+}
+function viewWriteBackup(outcome){
+ if(!outcome?.backup&&outcome?.tf!=='saved')return;
+ backupTarget=outcome.tf==='saved'&&outcome.tfName?outcome.tfName:outcome.backup;
+ closeM();openPage('b');
+}
+function review(c=changes(),labKey=null,restore=null){
+ if(writeReview||writeSending||!c.length||!D.usbOk||!D.cliValid||D.job||D.confirm)return;
+ writeReview={context:D.writeContext,labKey,restore,items:c.map(([key,value])=>({key,value,before:D.p[key].c}))};
+ $('rvtitle').textContent=restore?'確認還原備份':'即將寫入';
+ $('rvback').textContent=restore?'返回備份清單':'返回修改';
+ $('rvsource').hidden=!restore;
+ $('rvsource').textContent=restore?'來源：'+restore.label+'。還原前會先備份目前設定。':'';
+ let h='<tr><th>項目</th><th>目前</th><th>改成</th></tr>';
+ for(const {key,value,before} of writeReview.items){
+  const percent=+before?Math.round((+value-before)*100/before):0;
+  h+=`<tr><td>${nm(key)}<br><small>${D.p[key].n}</small></td><td class="num">${before}</td><td class="num wn" style="font-size:18px;font-weight:700">${/^\d{1,5}$/.test(value)?value:'—'}<br><small>${percent>0?'+':''}${percent}%</small></td></tr>`;
+ }
+ $('rvt').innerHTML=h;$('safe').checked=false;
+ $('writeBackupTarget').textContent=D.sd?'備份位置：模組內和已插入的 TF 卡。':'備份位置：模組內（目前沒有可寫入的 TF 卡）。';
+ if(D.steps.length)seenRes=D.resMsg+D.jobTitle;
+ mOpen=true;showM();
+}
+function updateWriteReview(){
+ let error='';
+ if(writeReview){
+  if(!writeReview.context)error='請先更新 FIELD PRO 韌體，再寫入飛控。';
+  else if(!D.usbOk||!D.cliValid||D.armed!==0||D.sup!==1||D.bridge||D.job||D.confirm||
+          D.writeContext!==writeReview.context||writeReview.items.some(({key,before})=>D.p[key]?.c!==before)){
+   writeReview=null;$('safe').checked=false;
+   error=!D.usbOk?'飛控未連線。請確認 USB 線後重新檢查。':
+         D.armed===1?'飛控已解鎖。請先上鎖再重新檢查。':
+         D.armed!==0?'尚未收到飛控上鎖狀態。請重新讀取上鎖狀態後再試。':'飛控狀態或設定已改變，請關閉後重新檢查。';
+  }else if(!writeReview.restore){
+   const item=writeReview.items.find(({key,value})=>chk(key,value));
+   if(item)error=nm(item.key)+'：'+chk(item.key,item.value);
+  }
+ }
+ if(writeReview||error)$('rverr').textContent=error;
+ $('sb').disabled=!writeReview||!$('safe').checked||!!error||writeSending;
+ return !$('sb').disabled;
+}
+function showM(){const d=D,attempt=writeAttempt;
+ const cf=d.confirm,completion=!cf&&!d.job&&!writeReview&&mOpen&&!attempt?.dismissed&&attempt?.tracked&&attempt.outcome;
+ const jb=d.job||completion||(d.steps.length&&seenRes!=d.resMsg+d.jobTitle&&mOpen);
  $('rvbox').style.display=!cf&&!d.job&&mOpen&&!jb?'block':'none';$('cfbox').style.display=cf?'block':'none';$('jbbox').style.display=(d.job||jb)&&!cf?'block':'none';
- $('mdl').classList.toggle('on',mOpen||cf||!!d.job)}
-function closeM(){mOpen=false;if(D.steps.length)seenRes=D.resMsg+D.jobTitle;showM()}
+ $('writeResultBackup').hidden=!(writeTerminal(completion)&&(completion.backup||completion.tf==='saved'));
+ if(completion){
+  const [title,detail,next]=writeOutcomeCopy(completion,false,!!attempt.restore);
+  $('jt').textContent=title;$('res').textContent=[detail,next].filter(Boolean).join(' ');
+  $('steps').innerHTML='';$('jclose').style.display=writeTerminal(completion)?'':'none';
+ }
+ $('mdl').classList.toggle('on',mOpen||cf||!!d.job);updateWriteReview()}
+function closeM(){
+ const outcome=labWriteOutcome();
+ const reveal=writeTerminal(outcome)&&outcome===writeAttempt?.outcome&&!writeAttempt.dismissed&&$('pg-a').classList.contains('on');
+ if(writeAttempt)writeAttempt.dismissed=true;
+ writeReview=null;$('safe').checked=false;mOpen=false;if(D.steps.length)seenRes=D.resMsg+D.jobTitle;showM();
+ if(reveal)$('plOutcome').scrollIntoView({block:'start'});
+}
 function resetForm(){for(const n of W())E[n]=D.p[n].c;buildSl();upd()}
-async function post(u,b){try{return await J(u,b)}catch(e){return{ok:false,msg:'連線失敗：'+e.message}}}
-async function doRead(){const r=await post('/read');if(!r.ok)alert(r.msg);built=false;mOpen=true;tick()}
-async function send(){const c=changes();const r=await post('/write',c.map(([n,s])=>n+'='+encodeURIComponent(s)).join('&'));if(!r.ok){alert(r.msg);return}tick()}
+async function post(u,b){try{return await J(u,b)}catch(e){return{ok:false,connectionError:true,msg:'連線失敗：'+e.message}}}
+async function doRead(){const r=await post('/read');if(!r.ok){alert(r.msg);return}built=false;mOpen=true;tick()}
+async function send(){
+ if(!mOpen||$('rvbox').style.display==='none'||!updateWriteReview())return;
+ const {context,items,labKey,restore}=writeReview;
+ writeReview=null;$('safe').checked=false;writeSending=true;updateWriteReview();
+ const body=new URLSearchParams({_safe:context});
+ if(restore){
+  body.set('f',restore.f);
+  body.set('src',restore.src);
+  body.set('preview',restore.preview);
+ }else{
+  for(const {key,before,value} of items)body.set(key,before+':'+value);
+ }
+ const tracked=!!D.writeResult||Number(D.fwb)>=20;
+ const id=Array.from(crypto.getRandomValues(new Uint8Array(12)),byte=>byte.toString(16).padStart(2,'0')).join('');
+ const attempt=writeAttempt={id,tracked,items,labKey,restore,dismissed:false};
+ if(tracked)body.append('wid',id);
+ setWriteOutcome(attempt,{state:'submitting'});
+ if(tracked){showM();if(PL)showPlan()}
+ try{
+  const result=await post(restore?'/restore':'/write',body.toString());
+  attempt.sent=Date.now();
+  if(!result.ok)setWriteOutcome(attempt,{state:result.connectionError?'unknown':'not_written',msg:result.msg});
+  else if(!tracked)setWriteOutcome(attempt,{state:'unknown',msg:'舊版模組無法提供本次寫入的個別核對結果。'});
+  else if(attempt.outcome.state==='submitting')setWriteOutcome(attempt,{state:'pending'});
+  if(!tracked){closeM();if(!result.ok)alert(result.msg)}
+  if(PL)showPlan();
+  if(tracked)showM();
+  await tick();
+ }finally{writeSending=false}
+}
 async function brGo(on){if(on&&!confirm('切換到官方 App 模式？\n本機的備份與數值保護會停用，請先拆下螺旋槳。'))return;const r=await post('/bridge',on?'on=1':'on=0');if(!r.ok)alert(r.msg);tick()}
 async function rebase(){if(!confirm('以飛控目前的數值當新的起點？\n請確認改過的設定已經實際飛過、沒有問題。'))return;const r=await post('/rebase');if(!r.ok)alert(r.msg);tick()}
-async function cancel(){await post('/cancel');tick()}
-function fmtD(s){return s&&s.slice(0,8)!='00000000'?`${s.slice(4,6)}/${s.slice(6,8)} ${s.slice(9,11)}:${s.slice(11,13)}`:'日期不明'}
+async function cancel(){const result=await post('/cancel');if(result.ok)closeM();else alert(result.msg);tick()}
+function fmtD(s){
+ const d=String(s||'').match(/^(\d{4})-?(\d{2})-?(\d{2})[_ T](\d{2})[-:]?(\d{2})/);
+ return d&&d[1]!=='0000'?`${d[1]}/${d[2]}/${d[3]} ${d[4]}:${d[5]}`:'日期不明';
+}
 function bkErr(id,e){console.warn('[backup list]',e);$(id).innerHTML='<span class="wn">備份清單讀取失敗</span> <button class="sec sm" onclick="loadBk()">重試</button>'}
-async function loadSdBk(){try{const r=await J('/sdbk','op=list');if(!r.ok){$('sdbst').textContent=r.msg;$('sdbk').innerHTML='';return}
- $('sdbst').textContent=r.sd?'':'沒有記憶卡（只列裝置內的備份）';
- $('sdbk').innerHTML=r.list.length?r.list.map(x=>`<tr><td>${fmtD(x.date)}<br><small class="dm">BF ${x.ver}・${x.src=='sd'?'記憶卡':'裝置'}</small></td><td>${x.ok?`<button class="sec sm" onclick="rsGo('${x.f}','${x.src}')">還原</button>`:'<small class="dm">'+(D&&D.cliValid?'版本不同':'先讀取')+'</small>'}</td></tr>`).join(''):row('這台飛控還沒有備份','')}catch(e){$('sdbk').innerHTML='';bkErr('sdbst',e)}}
-async function rsGo(f,src){if(!confirm('還原這份備份？\n只會改 PID／FF／D／搖桿手感，寫入前會先備份目前設定。'))return;const r=await post('/sdbk','op=plan&f='+encodeURIComponent(f)+'&src='+src);if(!r.ok){alert(r.msg);return}mOpen=true;tick()}
+function bkName(x){return String(x.f||'').split('/').pop()}
+function bkProfile(x){
+ const parts=[];
+ if(Number.isInteger(x.prof)&&x.prof>=0)parts.push('PID 設定檔 '+(x.prof+1));
+ if(Number.isInteger(x.rprof)&&x.rprof>=0)parts.push('搖桿設定檔 '+(x.rprof+1));
+ return parts.join('／');
+}
+let backupListRequest=0;
+async function loadSdBk(cursor=''){
+ const request=++backupListRequest,more=$('bkMore'),table=$('sdbk');
+ more.disabled=true;
+ if(!cursor){table.innerHTML='';more.hidden=true}
+ try{
+ const r=await J('/sdbk',new URLSearchParams({op:'list',cursor}).toString());
+ if(request!==backupListRequest)return;
+ if(!r.ok){$('sdbst').textContent=r.msg;return}
+ $('sdbst').textContent=(D?.name?'目前飛控：'+D.name+'。':'')+(r.sd?'以下是這台飛控的備份。':'未插入 TF 卡，顯示模組內備份。');
+ more.hidden=!r.next;
+ more.onclick=()=>loadSdBk(r.next);
+ if(!cursor&&!r.list.length){table.innerHTML=row('這台飛控還沒有備份','');return}
+ for(const x of r.list){
+  const tr=table.insertRow(),name=bkName(x),primary=tr.insertCell(),action=tr.insertCell();
+  const title=document.createElement('strong');title.textContent=(x.craft||D?.name||'飛控')+'・'+fmtD(x.date);primary.append(title,document.createElement('br'));
+  const meta=document.createElement('small');meta.textContent=['BF '+x.ver,bkProfile(x),x.mirror?'TF 卡和模組內':x.src==='sd'?'TF 卡':'模組內'].filter(Boolean).join('・');primary.append(meta);
+  const file=document.createElement('small');file.textContent=name;primary.append(document.createElement('br'),file);
+  if(name===backupTarget||x.mirror===backupTarget){const current=document.createElement('small');current.className='ok';current.textContent='本次寫入的備份';primary.append(document.createElement('br'),current)}
+  if(x.ok){const button=document.createElement('button');button.className='sec sm';button.textContent='還原';button.onclick=()=>rsGo(x,button);action.append(button)}
+  else{const why=document.createElement('small');why.textContent=D?.cliValid?'與目前飛控設定不符':'先讀取飛控';action.append(why)}
+ }
+ }catch(e){if(request===backupListRequest)bkErr('sdbst',e)}
+ finally{if(request===backupListRequest)more.disabled=false}
+}
+let restorePreviewLoading=false;
+async function rsGo(x,button){
+ if(restorePreviewLoading||writeReview||writeSending)return;
+ if(Number(D?.fwb)<22){alert('請先更新 FIELD PRO 韌體，再使用安全還原。');return}
+ const context=D?.writeContext;
+ const label=[x.craft||'飛控',fmtD(x.date),'BF '+x.ver,bkProfile(x),bkName(x)].filter(Boolean).join('・');
+ restorePreviewLoading=true;button.disabled=true;button.textContent='讀取中';
+ try{
+  const query=new URLSearchParams({op:'preview',f:x.f,src:x.src});
+  const r=await J('/sdbk',query.toString());
+  if(!r.ok){alert(r.msg);return}
+  if(context!==D?.writeContext||r.changes.some(([key,before])=>Number(D.p[key]?.c)!==before)){
+   alert('飛控設定已變更，請重新讀取後再還原。');return;
+  }
+  if($('pg-b').classList.contains('on'))review(r.changes.map(([key,,value])=>[key,String(value)]),null,{f:x.f,src:x.src,preview:r.preview,label});
+ }catch(e){alert('讀取備份失敗：'+e.message)}
+ finally{restorePreviewLoading=false;button.disabled=false;button.textContent='還原'}
+}
 async function loadBk(){loadSdBk();try{const l=await J('/backups');l.sort((a,b)=>(parseInt(b.f.slice(2))||-1)-(parseInt(a.f.slice(2))||-1));
- $('bk').innerHTML=l.length?l.map(x=>`<tr><td>${x.f}</td><td><a class="dl" href="${BLE?'#':'/bk?f='+x.f}" onclick="${BLE?`dlBk('${x.f}');return false`:''}">下載${x.s?'（'+(x.s/1024).toFixed(1)+' KB）':''}</a></td></tr>`).join(''):row('目前沒有備份','')}catch(e){$('bk').innerHTML='';bkErr('bkst',e)}}
+ const table=$('bk');table.innerHTML='';
+ if(!l.length){table.innerHTML=row('目前沒有備份','');return}
+ for(const x of l){
+  const tr=table.insertRow(),label=tr.insertCell();label.textContent=x.f;
+  if(x.f===backupTarget){const current=document.createElement('small');current.className='ok';current.textContent='本次寫入的備份';label.append(document.createElement('br'),current)}
+  const a=document.createElement('a');a.className='dl';a.href=BLE?'#':'/bk?f='+encodeURIComponent(x.f);
+  a.textContent='下載'+(x.s?'（'+(x.s/1024).toFixed(1)+' KB）':'');
+  if(BLE)a.onclick=e=>{e.preventDefault();dlBk(x.f)};tr.insertCell().append(a);
+ }}catch(e){$('bk').innerHTML='';bkErr('bkst',e)}}
 let lastCf=false;
 // ---------------- 韌體更新：網站放 fw/latest.json＋加密簽章的 .ewpfw，本機驗證通過才會換 ----------------
 let fwL=null,fwChk=false,upBusy=false,upDone=false;const FWURL=BLE?'fw/':'https://fieldpro.ewpfpv.com/fw/';
@@ -386,23 +708,31 @@ async function otaBle(b){
   try{if(bt.on){const s=await J('/ota','op=st',{to:4000});dg+='｜裝置 MTU '+s.mtu+'・收 '+s.rx+'/'+s.total+'・跳號 '+s.nak+'・重複 '+s.dup+'・緩衝滿 '+s.full+'・最長停頓 '+s.stall+'ms・heap '+s.heap+'・上次重開 '+s.rr}}catch(_){}
   e.message+=dg;throw e
  }finally{if(wl){try{wl.release()}catch(e){}}}}
-function draw(d){D=d;fwCheck();fwShow(d);
- $('st').textContent=(BLE?'藍牙・':'')+d.usb+(d.usbOk?' · '+d.rx:'');$('btOff').style.display=BLE&&bt.on?'block':'none';
- const g=$('guide');g.textContent=d.guide;g.className='guide'+(d.gwarn?' w'+d.gwarn:'');
- $('dev').innerHTML=row('5V 供電',d.otg+(d.otgOn?'（'+d.vbus+' V）':''),d.otgOn?'ok':'')+row('本機電池',d.vbat+' V・'+(d.bpct??'--')+'%'+(d.chgUnst?'・充電不穩':(d.chg==3?'・充飽':(d.chg==1||d.chg==2?'・充電中':''))),d.vbat<3.5?'wn':((d.chg>=1)?'ok':''))+row('USB',d.usb,d.usbOk?'ok':'')+row('韌體版本',d.fw)+(d.vbat<3.5?row('電量提醒','電量太低，無法供 5V，請先充電','wn'):'');
+function draw(d){if(D?.writeContext&&d.writeContext&&D.writeContext!==d.writeContext)built=false;D=d;fwCheck();fwShow(d);observeWriteProgress(d);
+ $('bbLatest').hidden=!(Number(d.fwb)>=19);$('bbRecent').hidden=!(Number(d.fwb)>=23);bbActions();
+ showConnection(BLE?'藍牙已連線':'Wi‑Fi 已連線',true);$('btOff').style.display=BLE&&bt.on?'block':'none';
+ const g=$('guide');
+ const readPrompt=d.guide==='點這裡讀取參數'||d.guide==='長按側鍵：讀取參數';
+ g.textContent=readPrompt?(d.armed===0?'飛控已上鎖':'等待確認飛控狀態'):d.guide;
+ g.className='guide'+(d.gwarn?' w'+d.gwarn:'');
+ $('fieldCraft').textContent=d.usbOk?([d.name,(d.fwn||'')+' '+(d.ver||'')].map(v=>(v||'').trim()).filter(Boolean).join(' · ')||'飛控識別中'):'請將飛控接上模組';
+ $('fieldBattery').textContent=d.lowBlk?'電壓過低 '+d.vbat+' V':(Number.isFinite(d.bpct)?d.bpct+'%':'—');
+ $('fieldUsb').textContent=d.usbOk?'已連線':'未連線';
+ $('dev').innerHTML=row('5V 供電',d.otg+(d.otgOn?'（'+d.vbus+' V）':''),d.otgOn?'ok':'')+row('本機電池',d.vbat+' V・'+(d.lowBlk?'負載下電壓過低，寫入已停用':(d.bpct??'--')+'%')+(d.chgUnst?'・充電不穩':(d.chg==3?'・充飽':(d.chg==1||d.chg==2?'・充電中':''))),d.vbat<3.5?'wn':((d.chg>=1)?'ok':''))+row('USB',d.usb,d.usbOk?'ok':'')+row('韌體版本',d.fw)+(d.vbat<3.5?row('電量提醒','電量太低，無法供 5V，請先充電','wn'):'');
  const sc=d.sup==1?'ok':(d.sup==2?'ng':'wn');
  $('fc').innerHTML=row('機名',d.name)+row('飛控板',d.board)+row('韌體',(d.fwn||'--')+' '+(d.ver||''))+row('支援',d.sup?d.supMsg:'--',d.sup?sc:'')
-  +row('解鎖狀態',d.armed<0?'--':(d.armed?'已解鎖！':'上鎖（安全）'),d.armed==1?'ng':(d.armed==0?'ok':''));
+  +row('解鎖狀態',d.armed<0?'尚未收到上鎖狀態':(d.armed?'已解鎖！':'上鎖（安全）'),d.armed==1?'ng':(d.armed==0?'ok':''))
+  +(d.usbOk&&Number.isFinite(d.rx)?row('飛控回應次數',d.rx):'');
  const br=!!d.bridge;$('brOn').style.display=br?'none':'block';$('brOff').style.display=br?'block':'none';$('brOn').disabled=!d.usbOk||d.job||d.confirm;
  $('brst').innerHTML=br?(d.brCli?'<span class="ok">■ 官方 App 接管中（'+(d.ble?'藍牙':'WiFi')+'）</span>':'<span class="wn">■ 官方 App 接管中，等待 App 連線</span>'):(d.usbOk?'':'<span class="dm">需先接上飛控才能切換</span>');
  if(br&&!d.brCli)$('brst').innerHTML+=`<br><span class="dm">App 連線 ${d.brConn} 次・收 ${d.brTx} B・送 ${d.brRx} B</span>`;
  else if(!br&&d.brTry)$('brst').innerHTML+=`<br><span class="wn">官方 App 想連線，請先按下方按鈕切換。</span>`;
  $('cfw').textContent=['寫入','切換到官方 App 模式','更改電池設定','重設調整起點','還原 '+d.rdate+' 的備份'][d.ckind]||'寫入';
- $('cft').innerHTML=d.confirm&&d.pend&&d.pend.length?'<tr><th>項目</th><th>目前</th><th>改成</th></tr>'+d.pend.map(x=>`<tr><td>${nm(x[0])}</td><td class="num">${x[1]}</td><td class="num">${x[2]}</td></tr>`).join(''):'';$('cfc').textContent=d.ckind==0?'取消這次寫入':'取消';
+ $('cft').innerHTML=d.confirm&&d.pend&&d.pend.length?'<tr><th>項目</th><th>目前</th><th>改成</th></tr>'+d.pend.map(x=>`<tr><td>${nm(x[0])}</td><td class="num">${x[1]}</td><td class="num">${x[2]}</td></tr>`).join(''):'';$('cfc').textContent=d.ckind===4?'取消這次還原':d.ckind===0?'取消這次寫入':'取消';
  $('batt').innerHTML=row('電池',d.batType?'18650 3000mAh':'內建 470mAh')+row('充電電流',d.chg==1||d.chg==2?d.ichg+' mA':'未充電')+row('自動供電',d.auto?(d.paused?'省電暫停中（按裝置任一鍵恢復）':'開啟'):'已用 BOOT 關閉',d.auto&&!d.paused?'ok':'wn')+(d.fcSelf?row('飛控電源','飛控自帶電源（本機只連資料）','ok'):'')+row('分析過的飛控',(d.anlFc||0)+' 台・'+(d.anlN||0)+' 次');
  let msg='';if(br)msg='官方 App 接管中：FIELD PRO 的寫入限制與自動備份不適用。要回來請到「狀態」頁按「回到本機模式」';else if(!d.usbOk)msg='請先開啟 5V 並接上飛控';else if(d.sup!=1)msg=d.sup?d.supMsg:'正在辨識飛控…';else if(d.armed==1)msg='飛控已解鎖！請先上鎖';
  $$('.tmsg').forEach(e=>{e.style.display=msg?'block':'none';e.textContent=msg});
- $$('.rb').forEach(b=>{b.disabled=!!msg||d.job||d.confirm||d.armed!=0;b.textContent=d.cliValid?'重新讀取飛控數值（會丟掉未送出的修改）':'讀取飛控目前數值';b.className='rb'+(d.cliValid?' sec':'')});
+ $$('.rb').forEach(b=>{b.disabled=!!msg||d.job||d.confirm||d.armed===1;b.textContent=d.cliValid?'重新讀取飛控數值（會丟掉未送出的修改）':'讀取飛控目前數值';b.className='rb'+(d.cliValid?' sec':'')});
  if((lastJob&&!d.job)||(d.cliValid&&!lastValid))built=false;lastJob=d.job;lastValid=d.cliValid;
  const show=d.cliValid&&d.sup==1&&!br;$$('.form').forEach(e=>e.style.display=show?'block':'none');
  if(show&&!built){build();$$('.profn').forEach(e=>e.textContent=d.prof>=0?`寫入對象：PID Profile ${d.prof+1}／Rate Profile ${d.rprof+1}（飛控目前使用中的）`:'')}
@@ -427,81 +757,267 @@ function draw(d){D=d;fwCheck();fwShow(d);
  $('cmp').innerHTML=(d.cmp[0]+d.cmp[1]?`<tr><td colspan=3>一致 ${d.cmp[0]}／不一致 ${d.cmp[1]}／讀不到 ${d.cmp[2]}</td></tr>`:'')+h}
 function nowT(){const d=new Date();return[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join('')}
 function today(){const d=new Date();return''+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
-let tb=false;async function tick(){if(BLE&&!bt.on)return;if(tb||upBusy)return;tb=true;try{draw(await J('/api','d='+today()+'&t='+nowT()))}catch(e){$('st').textContent=BLE?'藍牙連線中斷':'離線（請連 WiFi：EWP-FIELD-PRO）'}tb=false}
+let tb=false;async function tick(){if(BLE&&(!bt.on||bbDownload))return;if(tb||upBusy)return;tb=true;try{draw(await J('/api','d='+today()+'&t='+nowT()))}catch(e){if(writeReview)closeM();noteWriteConnectionLoss();showConnection(BLE?'藍牙連線中斷':'Wi‑Fi 離線',false);$('guide').textContent='模組未連線';$('guide').className='guide w1';$('fieldCraft').textContent=BLE?'請重新連線':'請連上 EWP-FIELD-PRO Wi‑Fi';$('fieldBattery').textContent='—';$('fieldUsb').textContent='—'}tb=false}
 // ===== 黑盒分析（EWP Tune Lab）=====
 const MK=te.encode('H Product:Blackbox flight data recorder');
 let tlReady=false,tlPend=null,PL=null;
-function setBb(t,c){$('bbst').innerHTML=t?`<span class="${c||''}">${t}</span>`:''}
+function labStage(index){$$('.lab-steps li').forEach((step,i)=>{if(i===index)step.setAttribute('aria-current','step');else step.removeAttribute('aria-current')})}
+function setBb(t,c){const status=$('bbst');status.textContent=t||'';status.dataset.tone=c||''}
 function bbProg(p){const g=$('bbpg');if(p==null){g.style.display='none';return}g.style.display='block';$('bbpi').style.width=Math.round(p*100)+'%'}
 function findMk(buf,lim){for(let i=Math.min(lim,buf.length-MK.length);i>=0;i--){let k=0;while(k<MK.length&&buf[i+k]===MK[k])k++;if(k===MK.length)return i}return -1}
-let FL=null;   // 掃描結果：{used, fl:[各段開頭位址]}
+const BB_MIN_ANALYSIS_BYTES=20000;
+let FL=null,bbDownload=null,bbScanning=false,bbAux=null;
+function bbBusy(){return !!(bbDownload||bbScanning||bbAux)}
+function bbActions(){
+ const hasSelection=!!document.querySelector('#bbfl .flight-primary');
+ $('bbLatest').classList.toggle('sec',hasSelection);
+ $('bbBtn').classList.toggle('sec',!$('bbLatest').hidden||hasSelection);
+ $('bbHeading').textContent=hasSelection?'選擇要分析的紀錄':'分析飛行紀錄';
+ if(!bbActions.init||hasSelection!==bbActions.sel){bbActions.init=1;bbActions.sel=hasSelection;$('bbScanDet').open=!hasSelection}   // 選好紀錄後把掃描方式收起來，主畫面只剩「讀取並分析」
+}
+function bbButtons(){
+ bbActions();
+ const busy=bbBusy();
+ for(const id of ['bbBtn','bbLatest','bbRecent','bbSv','bbImport','bbf','tlBack'])$(id).disabled=busy;
+ $$('#sdbb button').forEach(b=>{b.disabled=busy});
+ $$('[data-bb-read]').forEach(button=>{
+  const active=bbDownload?.index===Number(button.dataset.bbRead);
+  button.disabled=busy;
+  button.textContent=active?'讀取中…':button.dataset.bbLabel;
+  button.setAttribute('aria-busy',String(active));
+ });
+ $$('[data-bb-cancel]').forEach(button=>{
+  const active=bbDownload?.index===Number(button.dataset.bbCancel);
+  button.hidden=!active;
+  button.disabled=!active||bbDownload.cancelled;
+  button.textContent=active&&bbDownload.cancelled?'正在取消…':'取消';
+ });
+}
+function bbFlightActions(index,label){
+ return `<div class="flight-actions"><button class="sec sm" data-bb-read="${index}" data-bb-label="${label}" onclick="bbReadFl(${index})">${label}</button><button class="sec sm" data-bb-cancel="${index}" onclick="bbCancelRead(${index})" hidden>取消</button></div>`;
+}
+function bbCancelRead(index){
+ if(!bbDownload||bbDownload.index!==index||bbDownload.cancelled)return;
+ bbDownload.cancelled=true;
+ setBb(`正在取消${bbDownload.label}。請稍候…`,'wn');
+ bbProg(null);bbButtons();
+}
 // 1) 掃描飛控記憶體，列出每一段飛行紀錄；2) 使用者選要分析哪一段
-async function bbFetch(){const b=$('bbBtn');b.disabled=true;bbProg(null);$('bbfl').innerHTML='';FL=null;
- try{setBb('讀取飛控記憶體資訊…');const s=await J('/bbsum',null,{to:8000});
+async function bbFetch(latest=false,recent=false){
+ if(bbBusy())return;
+ if(latest&&!(Number(D?.fwb)>=19)){setBb('請先更新模組韌體，才能快速尋找最新紀錄。','wn');return}
+ if(D&&Number(D.fwb)<16){setBb('請先更新模組韌體，才能掃描飛控記憶體。也可以從手機選檔。','wn');return}
+ labStage(0);
+ bbScanning=true;bbProg(null);$('bbfl').innerHTML='';FL=null;bbButtons();
+ try{setBb(latest?'從記憶體尾端找最新可用紀錄…':recent?'正在尋找最近的飛行紀錄…':'讀取飛控記憶體資訊…');
+ if(!latest&&!recent&&Number(D?.fwb)<23){
+  const s=await J('/bbsum',null,{to:8000});
   if(!s.ok){setBb(s.msg,'wn');return}
   if(!(s.flags&2)){setBb('這台飛控沒有內建黑盒記憶體（可能用 SD 卡記錄）。請用「從手機選擇黑盒檔案」。','wn');return}
   if(!(s.flags&1)){setBb('飛控記憶體還沒準備好（可能正在清除），請稍候再試。','wn');return}
   if(!s.used){setBb('飛控記憶體裡沒有飛行紀錄。請先飛一趟（黑盒要開啟）再來。','wn');return}
-  const r0=await J('/bbscan','op=start',{to:8000});if(!r0.ok){setBb(r0.msg,'wn');return}
-  let st;for(let n=0;;n++){await sleep(1200);st=await J('/bbscan','op=st',{to:20000});
-   setBb(`掃描飛控記憶體，找出每一段飛行… ${st.used?Math.floor(100*st.a/st.used):0}%（已找到 ${st.fl.length} 段）`);bbProg(st.used?st.a/st.used:0);
+ }
+  const mode=latest?'latest':recent?'recent':'full';
+  const r0=await J('/bbscan','op=start&mode='+mode,{to:8000});if(!r0.ok){setBb(r0.msg,'wn');return}
+  const scanT0=Date.now();let st;for(let n=0;;n++){await sleep(n===0?350:1200);const el=` ・已用 ${Math.round((Date.now()-scanT0)/1000)} 秒`;st=await J('/bbscan','op=st',{to:20000});
+   if(st.st===1){
+    const skipped=st.short?`（已略過 ${st.short} 段過短紀錄）`:'';
+    setBb(latest?'正在尋找最新可用紀錄…'+skipped+el:recent?`正在尋找最近的紀錄… 已找到 ${st.fl.length} 段`+skipped+el:
+        `掃描飛控記憶體… ${st.used?Math.floor(100*st.a/st.used):0}%（已找到 ${st.fl.length} 段）${el}`);
+    if(!latest&&!recent)bbProg(st.used?st.a/st.used:0);
+   }
    if(st.st!==1)break;if(n>900)throw new Error('掃描太久沒有完成')}
   if(st.st!==2){setBb(st.msg||'掃描失敗','ng');return}
-  FL={used:st.used,fl:st.fl,more:st.more};showFl()}
+  if(latest&&(!st.latest||(st.fl.length&&!(st.end>st.fl[0]&&st.end<=st.used)))){
+   setBb('無法確認最新紀錄的範圍，請改用完整掃描。','wn');return;
+  }
+  if(recent&&(!st.recent||st.ends?.length!==st.fl.length||
+    st.fl.some((start,i)=>!(st.ends[i]-start>=BB_MIN_ANALYSIS_BYTES&&st.ends[i]<=(st.fl[i+1]??st.used))))){
+   setBb('無法確認最近紀錄的範圍，請改用完整掃描。','wn');return;
+  }
+  if(Number.isFinite(st.elapsedMs))console.info('飛行紀錄掃描',{mode,ms:st.elapsedMs,bytes:st.a,total:st.used,requests:st.requests});
+  FL={used:st.used,fl:st.fl,more:st.more,latest,recent,ends:recent?st.ends:null,end:latest?st.end:st.used,skipped:st.short||0};
+  bbProg(null);await showFl()}
  catch(e){setBb('讀取失敗：'+e.message,'ng')}
- finally{b.disabled=false;setTimeout(()=>bbProg(null),1500)}}
-function flSize(i){return(i+1<FL.fl.length?FL.fl[i+1]:FL.used)-FL.fl[i]}
+ finally{bbScanning=false;bbButtons();bbProg(null)}}
+function flSize(i){return(FL.ends?.[i]??FL.fl[i+1]??FL.end)-FL.fl[i]}
 function showFl(){const n=FL.fl.length;
- if(!n){setBb('找不到黑盒紀錄的開頭，記憶體內容可能損壞，或不是 Betaflight 黑盒格式。','ng');return}
- let big=0;for(let i=0;i<n;i++)if(flSize(i)>flSize(big))big=i;
- setBb(n===1?'飛控記憶體裡有 1 段飛行紀錄。':`飛控記憶體裡有 ${n} 段飛行紀錄${FL.more?'（較舊的沒有列出）':''}。檔案越大代表飛得越久，請選要分析的那一段（通常選最長的）：`,'ok');
+ if(FL.latest){
+  if(!n){setBb(FL.skipped?`已略過 ${FL.skipped} 段過短紀錄，沒有可分析的飛行紀錄。`:'找不到飛行紀錄。','wn');return}
+  $('bbfl').classList.remove('note');
+  $('bbfl').innerHTML=`<div class="flight-primary"><div><strong>最新可用紀錄</strong></div>${FL.skipped?`<small>已略過 ${FL.skipped} 段過短紀錄。</small>`:''}${bbFlightActions(0,'讀取並分析')}</div>`;
+  return bbReadFl(0,true);
+ }
+ if(!n){
+  setBb(FL.recent&&FL.skipped?`已略過 ${FL.skipped} 段過短紀錄，沒有可分析的飛行紀錄。`:
+    '找不到黑盒紀錄的開頭，記憶體內容可能損壞，或不是 Betaflight 黑盒格式。','wn');return;
+ }
+ $('bbfl').classList.remove('note');
+ let big=-1;for(let i=0;i<n;i++)if(flSize(i)>=BB_MIN_ANALYSIS_BYTES&&(big<0||flSize(i)>flSize(big)))big=i;
+ if(big<0){setBb(`已略過 ${n} 段過短紀錄，沒有可分析的飛行紀錄。`,'wn');return}
+ setBb(FL.recent?`找到最近 ${n} 段可分析紀錄。`+(FL.skipped?`已略過 ${FL.skipped} 段過短紀錄。`:''):
+    `飛控記憶體有 ${n} 段飛行紀錄${FL.more?'（較舊的紀錄未列出）':''}。`,'ok');
  let h='<table><tr><th>第幾段</th><th>大小</th><th></th></tr>';
- for(let i=n-1;i>=0;i--){const kb=Math.round(flSize(i)/1024),sm=flSize(i)<20000;
-  h+=`<tr><td>第 ${i+1} 段${i===n-1?'<br><small class="dm">最新</small>':''}${i===big&&n>1?'<br><small class="ok">最大</small>':''}</td><td class="num${sm?' dm':''}">${kb} KB${sm?'<br><small>太短</small>':''}</td><td><button class="sec sm" onclick="bbReadFl(${i})">讀取這段</button></td></tr>`}
- $('bbfl').innerHTML=h+'</table>';
- if(n===1)bbReadFl(0)}
-async function bbReadFl(i){if(!FL)return;const b=$('bbBtn');b.disabled=true;const a0=FL.fl[i],len=flSize(i),CH=16384,MAX=12*1024*1024;
- try{if(len>MAX){setBb(`第 ${i+1} 段有 ${(len/1048576).toFixed(1)} MB，超過 12MB，太大無法在手機分析。`,'ng');return}
+ for(let i=n-1;i>=0;i--){const kb=Math.round(flSize(i)/1024),sm=flSize(i)<BB_MIN_ANALYSIS_BYTES;
+  h+=`<tr><td>第 ${i+1} 段${i===n-1?'<br><small class="dm">最新</small>':''}${i===big&&n>1?'<br><small class="ok">最大</small>':''}</td><td class="num${sm?' dm':''}">${kb} KB</td><td>${sm?'太短，已略過':bbFlightActions(i,'讀取並分析')}</td></tr>`}
+ const latest=big===n-1?'最新・':'';
+ const primary=`<div class="flight-primary"><div><strong>第 ${big+1} 段</strong><span class="num">${Math.round(flSize(big)/1024)} KB</span></div><small>${n===1?'':latest+'檔案最大'}</small>${bbFlightActions(big,'讀取並分析')}</div>`;
+ $('bbfl').innerHTML=n===1?primary:primary+`<details class="flight-list"${FL.recent?' open':''}><summary>${FL.recent?'最近紀錄':'看全部'} ${n} 段</summary>`+h+'</table></details>';
+ if(n===1&&!FL.recent)return bbReadFl(0,true);
+ bbButtons()}
+async function bbReadFl(i,fromScan=false){
+ if(!FL||bbDownload||bbAux||(!fromScan&&bbScanning)||!Number.isInteger(i)||i<0||i>=FL.fl.length)return;
+ const a0=FL.fl[i],len=flSize(i),label=FL.latest?'最新可用紀錄':`第 ${i+1} 段`,CH=16384,MAX=12*1024*1024;
+ if(len<BB_MIN_ANALYSIS_BYTES){setBb(`${label}太短，已略過。`,'wn');return}
+ let sid='';
+ try{if(len>MAX){setBb(`${label}有 ${(len/1048576).toFixed(1)} MB，超過 12MB，太大無法在手機分析。`,'ng');return}
+  bbDownload={index:i,label,cancelled:false};
+  const task=bbDownload;
+  bbButtons();setBb(`讀取${label}…（已開始，其他段暫時不能選）`);bbProg(0);
+  sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  let mtuTxt='',mtuNote='';
+  const mtuInfo=async(first)=>{if(!BLE)return;try{const m=await J('/bbsum',null,{to:8000});if(!m.ok||!m.mtu)return;
+   mtuTxt=` MTU ${m.mtu}`;
+   if(m.mtu<100){if(m.mtuReq===1&&first)mtuTxt=' MTU 協商中';else if(m.mtuReq===-1||m.mtuReq===0&&!m.mtuOn)mtuNote='藍牙封包很小（補協商失敗），讀取會很慢；有 WiFi 時請改用 WiFi。';else if(m.mtuReq!==1&&!first)mtuNote=`藍牙封包很小（MTU ${m.mtu}），讀取會比較慢；有 WiFi 時建議改用 WiFi。`}
+   else mtuNote=''}catch(e){}};
+  await mtuInfo(true);
+  if(mtuNote)setBb(mtuNote,'wn');
+  if(task.cancelled)return;
   const t0=Date.now(),buf=new Uint8Array(len);let got=0;
-  while(got<len){const n=Math.min(CH,len-got);const d=await call('/bbr','a='+(a0+got)+'&n='+n,{bin:true,to:60000});if(!d.length)throw new Error('飛控沒有回傳資料');
-   buf.set(d.subarray(0,Math.min(d.length,len-got)),got);got+=d.length;
+  while(got<len){const n=Math.min(CH,len-got);const d=await call('/bbr','a='+(a0+got)+'&n='+n+'&s='+sid,{bin:true,to:60000,drain:true});
+   if(task.cancelled)return;
+   if(!d.length||d.length>n)throw new Error('飛控回傳的黑盒資料長度有誤');
+   buf.set(d,got);got+=d.length;if(got===d.length)mtuInfo(false);
    const sec=Math.max(1,(Date.now()-t0)/1000),sp=got/1024/sec;
-   setBb(`讀取第 ${i+1} 段… ${Math.round(got/1024)}／${Math.round(len/1024)} KB（${sp.toFixed(1)} KB/s，約剩 ${Math.max(0,Math.round((len-got)/1024/Math.max(sp,.1)))} 秒）`);bbProg(Math.min(1,got/len))}
+   setBb(`讀取${label}… ${Math.round(got/1024)}／${Math.round(len/1024)} KB（${sp.toFixed(1)} KB/s${mtuTxt}，已用 ${Math.round(sec)} 秒，約剩 ${Math.max(0,Math.round((len-got)/1024/Math.max(sp,.1)))} 秒）${mtuNote?' '+mtuNote:''}`,mtuNote?'wn':undefined);bbProg(Math.min(1,got/len))}
   if(!MK.every((c,k)=>buf[k]===c)){setBb('這一段的開頭不是黑盒標記，資料可能不完整。','ng');return}
-  try{const t=await J('/bbsum',null,{to:8000});if(t.ok&&t.req)console.log('bb diag 區塊',t.chunk,'B 飛控回應',(t.ms/t.req).toFixed(0),'ms/次 藍牙間隔',t.ci,'ms')}catch(e){}
+  try{const t=await J('/bbsum',null,{to:8000});if(t.ok&&t.req)console.log('bb diag 區塊',t.chunk,'B 飛控回應',(t.ms/t.req).toFixed(0),'ms/次 藍牙間隔',t.ci,'ms',t.perf||null)}catch(e){}
+  if(task.cancelled)return;
   bbProg(1);
-  if(len<20000){setBb(`第 ${i+1} 段只有 ${(len/1024).toFixed(0)} KB，太短（可能只是上鎖解鎖）。請選別段或實際飛 30 秒以上再分析。`,'wn');return}
-  setBb(`已讀取第 ${i+1} 段（${(len/1024).toFixed(0)} KB），開始分析…`,'ok');await tlOpen(buf,`FIELD_PRO_第${i+1}段.bbl`)}
- catch(e){setBb('讀取失敗：'+e.message,'ng')}
- finally{b.disabled=false;setTimeout(()=>bbProg(null),1500)}}
-async function bbSave(){if(D&&!D.sd){setBb('未插入記憶卡，無法儲存','ng');return}const r=await post('/bbsave');if(!r.ok){setBb(r.msg,'ng');return}setBb('儲存中…');
- const w=setInterval(()=>{if(!D)return;if(D.job){setBb('儲存中… '+(D.bbTotal?Math.floor(100*D.bbDone/D.bbTotal)+'%':''));return}clearInterval(w);setBb(D.resMsg||'',D.res==1?'ok':'ng');loadSdBb()},1000)}
-async function loadSdBb(){try{const r=await J('/sdls','d=bb');$('sdbbs').style.display=r.ok&&r.list.length?'block':'none';if(!r.ok)return;
- r.list.sort((a,b)=>a.n<b.n?1:-1);$('sdbb').innerHTML=r.list.map(x=>`<tr><td>${fmtD(x.n)}<br><small class="dm">${(x.s/1024).toFixed(0)} KB</small></td><td><button class="sec sm" onclick="sdAna('${x.p}')">分析</button> <button class="sec sm" onclick="sdDl('${x.p}')">下載</button></td></tr>`).join('')}catch(e){}}
-async function sdFetch(p){bbProg(0);try{return await call('/sdget','f='+encodeURIComponent(p),{bin:true,to:600000,prog:bbProg})}finally{setTimeout(()=>bbProg(null),1000)}}
-async function sdAna(p){try{setBb('從記憶卡讀取…');const b=await sdFetch(p);let i=-1;for(let k=b.length-MK.length;k>=0;k--){if(b[k]===MK[0]&&MK.every((c,j)=>b[k+j]===c)){i=k;break}}
+  setBb(`已讀取${label}（${(len/1024).toFixed(0)} KB），開始分析…`,'ok');
+  await tlOpen(buf,FL.latest?'FIELD_PRO_最新可用紀錄.bbl':`FIELD_PRO_第${i+1}段.bbl`,task)}
+ catch(e){if(!bbDownload?.cancelled)setBb('讀取失敗：'+e.message,'ng')}
+ finally{
+  if(bbDownload?.cancelled)setBb('讀取已取消，可以選擇另一段。','wn');
+  bbDownload=null;bbButtons();bbProg(null);
+  if(sid)try{await J('/bbrel','s='+sid,{to:3000})}catch(e){}   // 讀完／取消／失敗都釋放代號，立刻可改選別段
+  if(BLE)tick();
+ }}
+async function bbRunAux(work){
+ if(bbBusy())return;
+ bbAux=true;bbButtons();
+ try{await work()}
+ catch(e){setBb('作業失敗：'+e.message,'ng')}
+ finally{bbAux=null;bbButtons();bbProg(null)}
+}
+async function bbSave(){return bbRunAux(async()=>{
+ if(D&&!D.sd){setBb('未插入記憶卡，無法儲存','ng');return}
+ let status=D;
+ const r=await post('/bbsave');if(!r.ok){setBb(r.msg,'ng');return}
+ setBb('正在存到記憶卡…');
+ try{
+  for(let i=0;i<1200;i++){
+   await sleep(500);
+   if(!D||D===status)continue;
+   status=D;
+   if(D.job){setBb('正在存到記憶卡… '+(D.bbTotal?Math.floor(100*D.bbDone/D.bbTotal)+'%':''));continue}
+   if(D.jobTitle==='黑盒存到記憶卡'){setBb(D.resMsg||'',D.res==1?'ok':'ng');return}
+  }
+  setBb('無法確認記憶卡儲存結果，請重新連線後查看。','wn');
+ }finally{loadSdBb()}
+})}
+let sdBbRequest=0;
+function sdBbStatus(message,tone=''){
+ const status=$('sdbbState');
+ status.hidden=!message;status.className='note '+tone;status.textContent=message;
+}
+async function loadSdBb(){
+ if(BLE&&bbDownload)return;
+ const request=++sdBbRequest;
+ try{
+  const r=await J('/sdls','d=bb');
+  if(request!==sdBbRequest)return;
+  const table=$('sdbb');
+  table.replaceChildren();
+  const list=r.ok?r.list:[];
+  $('sdbbs').style.display=list.length||!$('sdbbState').hidden?'block':'none';
+  for(const x of list.sort((a,b)=>b.n.localeCompare(a.n))){
+   const row=table.insertRow(),file=row.insertCell(),actions=row.insertCell();
+   file.className='sd-file';actions.className='sd-actions';
+   file.append(fmtD(x.n),document.createElement('br'));
+   const meta=document.createElement('small');
+   meta.className='dm';meta.textContent=x.n+'・'+(x.s/1024).toFixed(0)+' KB';
+   file.append(meta);
+   const addButton=(label,action,kind='')=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='sec sm '+kind;button.textContent=label;
+    button.onclick=action;actions.append(button);
+   };
+   addButton('分析',()=>sdAna(x.p));
+   addButton('下載',()=>sdDl(x.p));
+   if(Number(D?.fwb)>=24&&x.deleteOk&&Number.isInteger(r.g))addButton('刪除',()=>sdBbConfirm(x,r.g),'sd-delete');
+  }
+  bbButtons();
+ }catch(e){
+  if(request!==sdBbRequest)return;
+  $('sdbb').replaceChildren();
+  if(!$('sdbbState').hidden)$('sdbbs').style.display='block';
+ }
+}
+function sdBbConfirm(file,generation){
+ const dialog=$('sdDeleteDialog');
+ if(bbBusy()||dialog.open)return;
+ $('sdDeleteName').textContent=file.n;
+ dialog.returnValue='cancel';
+ dialog.onclose=()=>{
+  if(dialog.returnValue==='delete')sdBbDelete(file,generation);
+ };
+ dialog.showModal();
+}
+async function sdBbDelete(file,generation){
+ if(bbBusy())return;
+ bbAux=true;bbButtons();
+ sdBbStatus('正在刪除 '+file.n+'…');
+ try{
+  const body=new URLSearchParams({f:file.p,g:generation,s:file.s});
+  const result=await post('/sdbbdelete',body.toString());
+  sdBbStatus(result.connectionError?'連線中斷，刪除結果待確認。請重新連線後查看清單。':result.msg,
+    result.ok?'ok':result.connectionError?'wn':'ng');
+  await loadSdBb();
+ }finally{bbAux=null;bbButtons()}
+}
+async function sdFetch(p){bbProg(0);return call('/sdget','f='+encodeURIComponent(p),{bin:true,to:600000,prog:bbProg,drain:true})}
+async function sdAna(p){return bbRunAux(async()=>{setBb('從記憶卡讀取…');const b=await sdFetch(p);let i=-1;for(let k=b.length-MK.length;k>=0;k--){if(b[k]===MK[0]&&MK.every((c,j)=>b[k+j]===c)){i=k;break}}
  if(i<0){setBb('檔案裡找不到黑盒紀錄','ng');return}const log=b.slice(i);if(log.length>12*1024*1024){setBb('最近一次紀錄超過 12MB，太大','ng');return}
- setBb(`已讀取（${(log.length/1024).toFixed(0)} KB），開始分析…`,'ok');await tlOpen(log,p.split('/').pop())}catch(e){setBb('讀取失敗：'+e.message,'ng')}}
-async function sdDl(p){try{const b=await sdFetch(p);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b]));a.download=p.split('/').pop();document.body.appendChild(a);a.click();a.remove()}catch(e){alert('下載失敗：'+e.message)}}
-async function bbFile(inp){const f=inp.files[0];inp.value='';if(!f)return;if(f.size>64*1024*1024){setBb('檔案超過 64MB，太大。','ng');return}
- setBb(`已選擇 ${f.name}（${(f.size/1024).toFixed(0)} KB），開始分析…`,'ok');tlOpen(new Uint8Array(await f.arrayBuffer()),f.name)}
+ setBb(`已讀取（${(log.length/1024).toFixed(0)} KB），開始分析…`,'ok');await tlOpen(log,p.split('/').pop())})}
+async function sdDl(p){return bbRunAux(async()=>{setBb('正在下載記憶卡紀錄…');const b=await sdFetch(p);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b]));a.download=p.split('/').pop();document.body.appendChild(a);a.click();a.remove();setBb('記憶卡紀錄已下載。','ok')})}
+async function bbFile(inp){const f=inp.files[0];inp.value='';if(!f)return;
+ return bbRunAux(async()=>{if(f.size>64*1024*1024){setBb('檔案超過 64MB，太大。','ng');return}
+ setBb(`已選擇 ${planText(f.name)}（${(f.size/1024).toFixed(0)} KB），開始分析…`,'ok');await tlOpen(new Uint8Array(await f.arrayBuffer()),f.name)})}
+function bbOpenReport(){if(!bbBusy())tlShow()}
 function tlShow(){$('tlw').classList.add('on')}
 // Tune Lab 只存在本機：WiFi 模式由本機網頁提供；藍牙模式連上後由本機傳到手機（公開網站上沒有分析程式）
 let tlUrl=null;
-async function tlSrc(){if(!BLE)return'tunelab.html#fieldpro';if(tlUrl)return tlUrl;
+async function tlSrc(task){if(!BLE)return'tunelab.html#fieldpro';if(tlUrl)return tlUrl;
  setBb('從 FIELD PRO 載入分析程式…（第一次約需數十秒）');bbProg(0);
- const gz=await call('/tl',null,{bin:true,to:180000,prog:p=>bbProg(p)});
+ const gz=await call('/tl',null,{bin:true,to:180000,drain:true,prog:p=>{if(!task?.cancelled)bbProg(p)}});
+ if(task?.cancelled)return null;
  const html=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
- tlUrl=URL.createObjectURL(new Blob([html],{type:'text/html'}))+'#fieldpro';setBb('分析程式已載入，開始分析…','ok');bbProg(null);return tlUrl}
-async function tlOpen(buf,name){const m={ewp:1,type:'load',buf:buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),name};
- const f=$('tlf');if(!f.src){let u;try{u=await tlSrc()}catch(e){setBb('載入分析程式失敗：'+e.message+'。請再按一次。','ng');return}tlReady=false;f.src=u}
- tlShow();$('tlBack').style.display='block';
+ tlUrl=URL.createObjectURL(new Blob([html],{type:'text/html'}))+'#fieldpro';
+ if(!task?.cancelled){setBb('分析程式已載入，開始分析…','ok');bbProg(null)}
+ return tlUrl}
+async function tlOpen(buf,name,task){const m={ewp:1,type:'load',buf:buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),name};
+ const f=$('tlf');if(!f.src){let u;try{u=await tlSrc(task)}catch(e){if(!task?.cancelled)setBb('載入分析程式失敗：'+e.message+'。請再按一次。','ng');return}
+  if(task?.cancelled)return;tlReady=false;f.src=u}
+ if(task?.cancelled)return;
+ labLogRevision++;labStage(1);tlShow();$('tlBack').style.display='block';
  if(tlReady)f.contentWindow.postMessage(m,location.origin);else tlPend=m}
-addEventListener('message',ev=>{if(ev.origin!==location.origin)return;const m=ev.data;if(!m||!m.ewp)return;
+addEventListener('message',ev=>{if(ev.origin!==location.origin||ev.source!==$('tlf').contentWindow)return;const m=ev.data;if(!m||!m.ewp)return;
  if(m.type==='ready'){tlReady=true;if(tlPend){$('tlf').contentWindow.postMessage(tlPend,location.origin);tlPend=null}}
  else if(m.type==='done'){post('/stat','e=a')}
- else if(m.type==='apply'){PL=m.plan;$('tlw').classList.remove('on');showPlan();$$('nav a').forEach(a=>{if(a.dataset.p=='a')a.click()});$('plsec').scrollIntoView();if(m.direct)plSend()}
- else if(m.type==='close'){$('tlw').classList.remove('on')}});
+ else if(m.type==='apply'){PL=m.plan;$('tlw').classList.remove('on');labStage(1);showPlan();openPage('a');$('plsec').scrollIntoView();if(m.direct)plSend()}
+ else if(m.type==='close'){$('tlw').classList.remove('on')}
+ else if(m.type==='failed'){$('tlw').classList.remove('on');labStage(0);setBb('這一段無法分析（紀錄可能不完整或被截斷）。請在上面選另一段再試。','ng')}});
 function verKey(v){v=String(v||'');let m=v.match(/^(\d+)\.(\d+)/);if(!m)return'';return(+m[1]>=2025)?m[1]+'.'+m[2]:m[1]+'.'+m[2]}
 const LVC={stop:'var(--rd)',hardware:'var(--rd)',suggest:'var(--wn)',info:'#8ab4f8',ok:'var(--ok)'},LVN={stop:'停止',hardware:'硬體',suggest:'建議',info:'資訊',ok:'正常'};
 // 依分析結果算出本機可寫入的項目：直接值優先，其次依滑桿換算的比例乘上飛控目前數值
@@ -516,27 +1032,65 @@ function planCalc(){const r={chg:[],bad:[],mis:[],other:[]};if(!PL||!D)return r;
   if(PL.direct[c]!=null)v=Math.round(+PL.direct[c]);else if(PL.ratio[c])v=Math.round(cur*PL.ratio[c]);
   if(v==null||!isFinite(v)||v===cur)continue;r.chg.push([n,String(v)])}
  r.other=PL.other||[];return r}
+function planText(s){return String(s).replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[ch])}
+function showLabOutcome(outcome){
+ const card=$('plOutcome');card.hidden=!outcome||outcome.state==='pending';   // 等待裝置確認時，彈窗已經說明，不再重複顯示卡片
+ if(!outcome||outcome.state==='pending')return;
+ const [title,detail,next]=writeOutcomeCopy(outcome,true);
+ card.dataset.state=outcome.state;
+ $('plOutcomeTitle').textContent=title;$('plOutcomeDetail').textContent=detail;$('plOutcomeNext').textContent=next;
+ $('plOutcomeBackup').hidden=!(writeTerminal(outcome)&&(outcome.backup||outcome.tf==='saved'));
+ $('plOutcomeRead').hidden=outcome.state!=='unknown';
+}
 function showPlan(){if(!PL)return;$('plsec').style.display='block';const r=planCalc();let h='';
- h+=`<div class="note">紀錄：${PL.craft||'--'}・Betaflight ${PL.fw||'--'}</div>`;
- if(PL.findings&&PL.findings.length)h+='<table>'+PL.findings.map(f=>`<tr><td style="text-align:left;color:var(--tx)"><span class="lv" style="background:${LVC[f.level]||'#888'}">${LVN[f.level]||f.level}</span>${f.title||''}</td></tr>`).join('')+'</table>';
- if(r.bad.length)h+=r.bad.map(t=>`<div class="note wn">${t}</div>`).join('');
- if(r.mis.length)h+=`<div class="note dm">${r.mis.join('<br>')}</div>`;
- if(r.chg.length){h+='<table><tr><th>項目</th><th>目前</th><th>建議</th></tr>'+r.chg.map(([n,v])=>{const e=chk(n,v);return`<tr><td>${nm(n)}</td><td class="num">${D.p[n].c}</td><td class="num ${e?'ng':'ok'}">${v}${e?'<br><small>'+e+'</small>':''}</td></tr>`}).join('')+'</table>'}
- else if(!r.bad.length)h+='<div class="note">這次沒有本機可以寫入的 PID 調整建議。</div>';
- if(r.other.length)h+=`<div class="note">以下建議本機不開放修改，需要時請用 Betaflight 地面站調整：<br>${r.other.map(o=>`${o.param}：${o.from??'--'} → ${o.to}`).join('<br>')}</div>`;
- h+=PL.notes&&PL.notes.length?`<div class="note dm">${PL.notes.join('<br>')}</div>`:'';
- if(r.needRead&&!r.bad.length)h+='<div class="note">按下方「寫入飛控」會先自動讀取飛控目前的數值，再列出要改的項目，最後由你在裝置上長按側鍵 2 秒確認。</div>';
- $('pl').innerHTML=h;const can=!r.bad.length&&(r.needRead||r.chg.length);$('plGo').style.display=can?'block':'none';$('plPid').style.display=can&&r.chg.length?'block':'none'}
-// 一鍵寫入：必要時先自動讀取飛控目前數值，檢查每項都在安全範圍內，再送出；最後仍須在裝置上長按側鍵 2 秒確認（寫入前本機會自動備份）
-async function plSend(){const msg=t=>{$('plMsg').innerHTML=t?`<span class="wn">${t}</span>`:''};msg('');
- if(!D.cliValid){msg('正在讀取飛控目前的數值…');const r0=await post('/read');if(!r0.ok){msg(r0.msg);return}built=false;mOpen=true;
-  for(let i=0;i<60;i++){await sleep(1000);if(D.cliValid&&!D.job)break}
-  closeM();if(!D.cliValid){msg('讀取飛控失敗，請確認 USB 連線後再試。');return}}
+ const outcome=labWriteOutcome();showLabOutcome(outcome);
+ const applied=outcome?.state==='verified';
+ h+=`<div class="note">紀錄：${planText(PL.craft||'--')}・${/^Betaflight/i.test(String(PL.fw||''))?'':'Betaflight '}${planText(PL.fw||'--')}</div>`;
+ if(PL.findings&&PL.findings.length)h+='<table>'+PL.findings.map(f=>`<tr><td style="text-align:left;color:var(--tx)"><span class="lv" style="background:${Object.prototype.hasOwnProperty.call(LVC,f.level)?LVC[f.level]:'#888'}">${planText(LVN[f.level]||f.level)}</span>${planText(f.title||'')}</td></tr>`).join('')+'</table>';
+ if(applied){
+  h+='<table><tr><th>已套用項目</th><th>原值</th><th>已核對值</th></tr>'+outcome.items.map(({key,before,value})=>`<tr><td>${nm(key)}</td><td class="num">${planText(before)}</td><td class="num ok">${planText(value)}</td></tr>`).join('')+'</table>';
+ }else{
+  if(r.bad.length)h+=r.bad.map(t=>`<div class="note wn">${planText(t)}</div>`).join('');
+  if(r.mis.length)h+=`<div class="note dm">${r.mis.map(planText).join('<br>')}</div>`;
+  if(r.chg.length){h+='<table><tr><th>項目</th><th>目前</th><th>建議</th></tr>'+r.chg.map(([n,v])=>{const e=chk(n,v);return`<tr><td>${nm(n)}</td><td class="num">${D.p[n].c}</td><td class="num ${e?'ng':'ok'}">${v}${e?'<br><small>'+e+'</small>':''}</td></tr>`}).join('')+'</table>'}
+  else if(!r.bad.length&&!r.needRead)h+='<div class="note">這次沒有本機可以寫入的 PID 調整建議。</div>';
+ }
+ if(r.other.length)h+=`<div class="note">以下建議本機不開放修改，需要時請用 Betaflight 地面站調整：<br>${r.other.map(o=>planText(`${o.param}：${o.from??'--'} → ${o.to}`)).join('<br>')}</div>`;
+ h+=PL.notes&&PL.notes.length?`<div class="note dm">${PL.notes.map(planText).join('<br>')}</div>`:'';
+ if(r.needRead&&!r.bad.length&&!outcome)h+='<div class="note">會先讀取飛控目前的數值，再請你核對變更與備份位置。</div>';
+ const can=(!outcome||outcome.state==='not_written')&&!r.bad.length&&(r.needRead||r.chg.length);
+ $('pl').innerHTML=h;$('plGo').style.display=can?'block':'none';$('plPid').style.display=can&&r.chg.length?'block':'none'}
+// 一鍵寫入：必要時先讀取飛控，再檢查這次的建議並開啟共用確認。
+async function plSend(){const msg=t=>{$('plMsg').textContent=t};msg('');
+ const outcome=labWriteOutcome();
+ if(!PL||labPreparing||writeReview||writeSending||D.job||D.confirm||(outcome&&outcome.state!=='not_written'))return;
+ if(D.armed===1){msg('飛控已解鎖。請先上鎖，再檢查變更。');return}
+ const plan=PL,planKey=labPlanKey(PL);
+ labPreparing=true;
+ try{
+ if(!D.cliValid||D.armed!==0){
+  msg('正在確認上鎖狀態並讀取飛控目前的設定…');
+  const r0=await post('/read');if(!r0.ok){msg(r0.msg);return}
+  built=false;mOpen=true;
+  let ready=false;const until=Date.now()+60000;
+  while(Date.now()<until&&plan===PL){
+   await tick();
+   const read=D.readResult;
+   const matched=read&&read.id===r0.rid;
+   if(matched&&read.state==='failed'){msg(read.msg||'讀取飛控失敗。');return}
+   if((!r0.rid||(matched&&read.state==='success'))&&!D.job&&D.cliValid&&D.usbOk&&D.armed===0){ready=true;break}
+   await sleep(750);
+  }
+  closeM();
+  if(!ready){msg('尚未確認飛控已上鎖。請檢查 USB 連線後重試。');return}
+ }
+ if(plan!==PL||planKey!==labPlanKey(PL))return;
  const r=planCalc();showPlan();if(r.bad.length)return;
  if(!r.chg.length){msg('這次沒有可以寫入的調整。');return}
  const er=r.chg.map(([n,v])=>chk(n,v)).filter(x=>x);if(er.length){msg('有項目超出安全範圍，請看上方表格紅字。');return}
- if(!built){build();built=true}for(const[n,v]of r.chg)E[n]=v;syncInputs();buildSl();upd();
- await send();msg('')}
+ if(outcome?.state==='not_written'){labOutcomes.delete(planKey);showPlan()}
+ labStage(2);review(r.chg,planKey);msg('');
+ }finally{labPreparing=false}}
 function plApply(){const r=planCalc();if(r.bad.length||!r.chg.length){showPlan();return}
  if(!built){build();built=true}for(const[n,v]of r.chg)E[n]=v;syncInputs();buildSl();upd();
  $$('nav a').forEach(a=>{if(a.dataset.p=='t')a.click()});window.scrollTo(0,0);
