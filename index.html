@@ -237,7 +237,7 @@ body:not(.night) .grid input:focus{border-color:var(--cP)}
 
 <div class="modal" id="mdl"><section>
 <div id="rvbox"><h2 id="rvtitle">即將寫入</h2><p class="note" id="rvsource" hidden></p><table id="rvt"></table><div class="note ng" id="rverr"></div>
-<label class="chk"><input type="checkbox" id="safe" onchange="updateWriteReview()"><span>我確認已<b>拆下螺旋槳</b>、<b>沒有接動力電池</b>，飛控放在桌上。</span></label>
+<label class="chk"><input type="checkbox" id="safe" onchange="updateWriteReview()"><span>已<b>拔飛機電池</b>，避免危險。</span></label>
 <div class="note">送出後裝置會先完整備份，寫入後逐項讀回比對；任何一項不一致就改回原值、不存檔。</div>
 <div class="note" id="writeBackupTarget"></div>
 <button id="sb" onclick="send()" disabled>送出，到裝置上確認</button><button class="sec" id="rvback" onclick="closeM()">返回修改</button></div>
